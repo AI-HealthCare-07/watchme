@@ -17,6 +17,10 @@ services:
     ports:
       # 127.0.0.1에만 바인딩: Docker는 ufw를 우회하므로 외부 노출은 Funnel/Caddy로만
       - "127.0.0.1:8000:8000"
+    networks:
+      default:
+      edge:
+        aliases: [watchme-app] # 서버 공용 프록시(~/edge)가 이 이름으로 연결
     depends_on:
       - db
     restart: unless-stopped
