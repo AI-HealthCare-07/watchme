@@ -25,22 +25,6 @@ services:
       - db
     restart: unless-stopped
 
-  caddy:
-    image: caddy:2
-    ports:
-      # LAN IP에만 바인딩: 0.0.0.0:443은 Tailscale Funnel(tailscale0:443)과 충돌.
-      # 공유기 포트포워딩 80/443 → 이 IP (DHCP 고정 할당 필요)
-      - "${LAN_IP}:80:80"
-      - "${LAN_IP}:443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks: [default, edge]
-    depends_on:
-      - app
-    restart: unless-stopped
-
   db:
     image: postgres:16
     environment:
@@ -53,9 +37,7 @@ services:
 
 networks:
   edge:
-    external: true # 다른 앱(DotWalk)과 Caddy를 공유. 서버에서 한 번: docker network create edge
+    external: true # 서버 공용 프록시(~/edge, 80/443)와 공유. 서버에서 한 번: docker network create edge
 
 volumes:
   pgdata:
-  caddy_data:
-  caddy_config:

@@ -79,6 +79,7 @@
 - 서버 밖 사본: 개발 PC가 `scripts/pull-backup.ps1`로 `scp evrd:backups/latest.sql.gz` → `%USERPROFILE%\Backups\watchme\`(30개 보관). 수동 실행 확인. Windows 작업 스케줄러 "Watchme pull backup"(로그온 시 + 매일 12:00, 놓치면 가능할 때 실행) 등록, 첫 실행 결과 0.
 
 ## 9. evrd.fyi 직접 연결: 포트포워딩 + Caddy + DDNS (2026-11-16)
+> 2026-11-27부터 Caddy는 서버 공용 `~/edge` 프로젝트로 이동 (19장). 아래 Caddy 설명은 이전 구조 기준, 포트포워딩·DDNS는 그대로.
 - 회선: KT 공유기 <공유기 모델>(GiGA WiFi home), WAN DHCP 공인 IP `<집 공인 IP>` (CGNAT 아님: 공유기 WAN IP = 서버에서 본 공인 IP).
 - 공유기 (관리 페이지 `http://<LAN IP>`):
   - 장치설정 → 네트워크 관리 → LAN 연결 설정 → 수동 IP 할당: `<MAC>` → `<LAN IP>`
@@ -178,9 +179,20 @@
   - 지금 KST 시각을 30분 칸으로 내림해 그 칸이 내 시각인 사람에게만 보냄. 서버가 그 칸에 꺼져 있었으면 그날은 놓침(따라잡지 않음). `send_runs`에는 0이라도 매번 더해져 cron이 도는지 `/admin`에서 보임.
 
 ## 18. 재부팅 후 Caddy 자동 시작 (2026-11-25)
+> 2026-11-27부터 cron 줄은 `~/edge` 기준으로 바뀜 (19장).
 - 커널 7.0.0-30 → 7.0.0-44 업그레이드 후 재부팅(사용자가 sudo로 직접). 재부팅 뒤 `watchme-caddy-1`만 `Exited (128)`로 멈춰 약 3분간 외부 접속 불가.
   - 원인: 부팅 중 dockerd가 Caddy 컨테이너 네트워크 연결에 실패(`failed to set up container networking`). 시작 단계 실패는 `unless-stopped`로도 다시 시도하지 않는다.
   - 조치: `docker compose up -d caddy`로 복구, healthz OK.
 - 재발 방지 cron(파일 방식, 8장 참고):
   - `@reboot sleep 60 && cd $HOME/watchme && docker compose up -d caddy >> $HOME/reboot.log 2>&1`
   - 이미 떠 있으면 아무 일도 하지 않는다. 재부팅 후에는 `docker ps`로 6개 컨테이너와 `https://evrd.fyi/healthz`를 확인.
+
+## 19. Caddy를 서버 공용 edge 프로젝트로 이전 (2026-11-27)
+- 이유: 같은 서버에 다른 서비스가 추가되면서, 80/443을 watchme compose가 잡고 있으면 watchme를 내릴 때 dotwalk·<다른 서비스>도 같이 끊김.
+- 지금: `~/edge`(서버 bare repo `~/edge.git`, 개발 PC `orca/projects/edge`)의 Caddy가 `${LAN_IP}:80/443`을 받음. 사이트별 파일 `caddy/sites/*.caddy`. watchme는 `app`이 `edge` 네트워크에 별칭 `watchme-app`으로 붙고, Caddyfile은 edge `caddy/sites/watchme.caddy`로 옮김.
+- 인증서: `watchme_caddy_data`·`watchme_caddy_config`를 `edge_caddy_data`·`edge_caddy_config`로 복사 (재발급 없음). watchme 볼륨은 되돌리기용으로 남겨둠.
+- 방문자 IP: edge Caddy도 `trusted_proxies` 없이 기본값 → XFF 덮어쓰기 동작 그대로 (같은 caddy:2 이미지·같은 기본값).
+- 전환: `docker stop watchme-caddy-1` → `cd ~/edge && docker compose up -d` (몇 초). evrd.fyi·dotwalk `/healthz` 200 확인.
+- cron: `@reboot sleep 60 && cd $HOME/edge && docker compose up -d >> $HOME/reboot.log 2>&1` (watchme caddy 줄 대체). evrd.fyi DDNS cron은 그대로 watchme.
+- 되돌리기: edge `docker compose down` → watchme를 `9cb84d1`(caddy 서비스 있던 마지막 커밋)로 배포.
+- 사이트 추가·문제 시: edge `README.md`.

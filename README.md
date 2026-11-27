@@ -34,7 +34,7 @@ Python 3.12 · FastAPI · Jinja2(서버 렌더링) · SQLAlchemy 2 · PostgreSQL
 
 ## 아키텍처
 ```
-폰 → 공유기(80/443) → Caddy(자동 HTTPS) → app(127.0.0.1:8000) → PostgreSQL
+폰 → 공유기(80/443) → Caddy(자동 HTTPS, 서버 공용 `~/edge` 프로젝트) → app(127.0.0.1:8000) → PostgreSQL
                                           ├→ 카카오 OAuth·메시지 API
                                           └→ Gemini API
 cron: 아침·저녁 카톡 발송 · 매일 백업 · 90일 지난 체험 삭제
