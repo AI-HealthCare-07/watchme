@@ -8,3 +8,8 @@ evrd.fyi {
 dotwalk.evrd.fyi {
 	reverse_proxy dotwalk-api:8000
 }
+
+# <다른 서비스> test_company 데몬 (별도 compose, ~/<다른 서비스>). edge 네트워크의 별칭으로 연결.
+<다른 서비스> {
+	reverse_proxy <다른 서비스>:8080
+}
