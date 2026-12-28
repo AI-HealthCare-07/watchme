@@ -87,7 +87,9 @@ def test_delete_flow(client):  # noqa: F811
     assert r.status_code == 303 and r.headers["location"] == "/deleted"
     assert "모두 지웠어요" in client.get("/deleted").text
     assert client.get(loc).status_code == 404
-    assert client.post(f"{loc}/delete").status_code == 404 and client.get(f"{loc}/delete").status_code == 404
+    assert client.get(f"{loc}/delete").status_code == 404
+    again = client.post(f"{loc}/delete")  # 두 번 눌러도 오류가 아니라 완료 화면
+    assert again.status_code == 303 and again.headers["location"] == "/deleted"
 
 
 def test_delete_link_on_report_and_before_setup(client):  # noqa: F811

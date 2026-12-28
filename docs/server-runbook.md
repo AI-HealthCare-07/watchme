@@ -95,7 +95,7 @@
 ## 10. 보관 기간 삭제 (2026-11-16)
 - 시작 화면 안내("체험 종료 후 90일")대로, 시작 후 120일(체험 30일 + 90일)이 지난 체험과 기록을 매일 04:30 삭제 (`scripts/purge.py` → `service.purge_expired`). 사용자 승인 후 cron 등록.
 - cron: `30 4 * * * cd $HOME/watchme && docker compose exec -T app python -m scripts.purge >> $HOME/purge.log 2>&1` (지운 게 있을 때만 기록).
-- 백업에는 서버 최대 7일, PC 최대 30일 더 남았다가 사라짐.
+- 백업에는 서버 최대 7일, PC에는 최근 30개(매일 켜면 한 달쯤, PC를 안 켠 날이 있으면 더 오래) 남았다가 사라짐.
 
 ## 11. 리디자인 배포 (2026-11-16)
 - 내용: 초록 디자인 체계(`app/static/app.css`, `flow.js`), 토스식 입력 → 결과 → 맞춤 5문항, 맞춤 30일 계획(`app/plan.py` + `app/data/{meals,exercises,tips}.json`), 정체 감지·강도 질문(`app/progress.py`, 표 `week_decisions`), 주간 PDF(`/c/<token>/week/<n>.pdf`, `plan.pdf`는 이번 주로 이동), Pretendard 자체 호스팅(`app/static/fonts`, OFL).

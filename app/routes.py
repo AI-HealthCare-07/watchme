@@ -348,9 +348,7 @@ def delete_page(request: Request, token: str, db: Session = Depends(get_db)):
 def delete_trial(request: Request, token: str, db: Session = Depends(get_db)):
     if not DAY_PER_IP.hit(client_ip(request), time.time()):
         return _too_many(request)
-    if get_trial(db, token) is None:
-        return _error(request, 404, "체험을 찾을 수 없어요.")
-    for refresh_token in delete_records(db, token):
+    for refresh_token in delete_records(db, token):  # 이미 없으면 할 일이 없다: 두 번 눌러도 완료 화면
         if kakao.enabled():
             kakao.forget(refresh_token)
     return RedirectResponse("/deleted", status_code=303)

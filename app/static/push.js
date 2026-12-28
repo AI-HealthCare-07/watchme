@@ -105,5 +105,5 @@
     if (!sub) return ask("", turnOn);
     on(sub);
     post("push", sub.endpoint).catch(() => {}); // 서버 쪽 주소가 지워졌으면 다시 등록된다
-  })();
+  })().catch(() => ask("", turnOn)); // 상태를 못 읽어도 버튼은 보여 준다(다시 켜도 같은 구독)
 })();
