@@ -33,12 +33,12 @@ def test_streak():
 
 
 def test_plateau_true_and_false():
-    assert plateau(_week1(), 7) is True
-    assert plateau(_week1(last=79.8), 7) is False
-    assert plateau(_week1(kept_days=5), 7) is False
-    assert plateau(_week1(last=None), 7) is False
-    assert plateau(_week1(first=None, last=None), 7) is False
-    assert plateau([], 7) is False
+    assert plateau(_week1(), 7, 172) is True
+    assert plateau(_week1(last=79.8), 7, 172) is False
+    assert plateau(_week1(kept_days=5), 7, 172) is False
+    assert plateau(_week1(last=None), 7, 172) is False
+    assert plateau(_week1(first=None, last=None), 7, 172) is False
+    assert plateau([], 7, 172) is False
 
 
 def test_summary_week_window():
@@ -67,9 +67,18 @@ def test_week_summary_with_weights():
 
 def test_can_level_up():
     logs = _week1()
-    assert can_level_up(logs, 1, {}) is True
-    assert can_level_up(logs, 1, {1: 1}) is False
-    assert can_level_up(_week1(last=79.0), 1, {}) is False
+    assert can_level_up(logs, 1, {}, 172) is True
+    assert can_level_up(logs, 1, {1: 1}, 172) is False
+    assert can_level_up(_week1(last=79.0), 1, {}, 172) is False
     week2 = [_log(d, w=80.0 if d in (8, 14) else None) for d in range(8, 15)]
-    assert can_level_up(week2, 2, {1: 1}) is True
-    assert can_level_up(week2, 2, {1: 2}) is False
+    assert can_level_up(week2, 2, {1: 1}, 172) is True
+    assert can_level_up(week2, 2, {1: 2}, 172) is False
+
+
+def test_no_plateau_or_level_up_when_weight_loss_is_not_the_goal():
+    # 172cm: BMI 23 = 68kg. 유지가 목표인 체중이면 그대로인 게 정상이다
+    for kg in (48.0, 60.0, 67.0):
+        logs = _week1(first=kg, last=kg)
+        assert plateau(logs, 7, 172) is False
+        assert can_level_up(logs, 1, {}, 172) is False
+    assert plateau(_week1(first=68.5, last=68.5), 7, 172) is True

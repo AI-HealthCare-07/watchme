@@ -18,6 +18,8 @@
 {% if a.bmi >= 23 %}
 {% set key = "diabetes_vs_avg" if a.diabetes_vs_avg > a.hypertension_vs_avg else "hypertension_vs_avg" %}
 <p class="note">3개월 꾸준히 하면<br><b>{{ "당뇨" if key == "diabetes_vs_avg" else "고혈압" }} {{ a|attr(key)|vs_text }} → {{ later|attr(key)|vs_text }}</b>까지 낮아질 수 있어요</p>
+{% elif a.bmi < 18.5 %}
+<p class="note">체중이 적은 편이에요. <b>더 줄이지 말고</b> 끼니를 잘 챙기면서 30일 습관을 만들어요.</p>
 {% else %}
 <p class="note">지금 체중이 좋아요. 목표는 <b>30일 습관 유지</b>예요.</p>
 {% endif %}

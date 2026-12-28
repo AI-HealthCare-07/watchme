@@ -58,7 +58,13 @@ def save_day(db: Session, token: str, day: int, kept: bool, weight_kg: float | N
     log = db.get(DayLog, (token, day)) or DayLog(token=token, day=day)
     log.kept, log.weight_kg = kept, weight_kg
     db.add(log)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # 두 번 연달아 눌러 다른 요청이 먼저 저장함 → 그 기록을 고친다
+        db.rollback()
+        log = db.get(DayLog, (token, day))
+        log.kept, log.weight_kg = kept, weight_kg
+        db.commit()
 
 
 def save_setup(db: Session, token: str, diet_style: str, lunch_place: str, breakfast: str, exercise_min: int, free_days: list[int]) -> None:
@@ -139,17 +145,28 @@ def apply_ai_request(db: Session, trial: Trial, text: str) -> AiPick | None:
 
 def decide_level(db: Session, token: str, week: int, up: bool) -> int:
     decisions = get_decisions(db, token)
-    if not 1 <= week <= 4 or week in decisions:
+    if not 1 <= week <= 4:
         raise ValueError("이 주차는 결정할 수 없어요")
+    if week in decisions:  # 버튼을 두 번 누름: 첫 결정 유지
+        return decisions[week]
     prev = decisions[max(decisions)] if decisions else 0
     level = min(prev + 1, MAX_LEVEL) if up else prev
     db.add(WeekDecision(token=token, week=week, level=level))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # 두 번 연달아 눌러 다른 요청이 먼저 저장함 → 그쪽 결정을 쓴다
+        db.rollback()
+        return db.get(WeekDecision, (token, week)).level
     return level
 
 
 def get_logs(db: Session, token: str) -> list[DayLog]:
     return list(db.scalars(select(DayLog).where(DayLog.token == token).order_by(DayLog.day)))
+
+
+def latest_weight(trial: Trial, logs: list[DayLog]) -> float:
+    """마지막으로 적은 체중(logs는 날짜순). 없으면 시작 체중."""
+    return next((log.weight_kg for log in reversed(logs) if log.weight_kg is not None), trial.weight_kg)
 
 
 def current_day(trial: Trial, today: date) -> int:
@@ -161,8 +178,7 @@ def next_trial(db: Session, trial: Trial, today: date, stats: dict | None = None
     done = db.get(NextTrial, trial.token)
     if done:
         return db.get(Trial, done.next_token)
-    weighed = [log.weight_kg for log in get_logs(db, trial.token) if log.weight_kg is not None]
-    new = start_trial(db, trial.sex, trial.age, trial.height_cm, weighed[-1] if weighed else trial.weight_kg,
+    new = start_trial(db, trial.sex, trial.age, trial.height_cm, latest_weight(trial, get_logs(db, trial.token)),
                       today=today, stats=stats)
     p = profile_of(trial)
     save_setup(db, new.token, p.diet_style, p.lunch_place, p.breakfast, p.exercise_min, list(p.free_days))

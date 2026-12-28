@@ -25,7 +25,7 @@ from app.report import build_report, days_left
 from app.risk import LIMITS, InvalidInput, assess, get_stats, group_label, vs_text
 from app.service import (
     InvalidSetup, apply_ai_request, current_day, decide_level, get_ai_pick, get_decisions, get_logs, get_trial,
-    next_trial, plan_for, save_day, save_setup, start_trial,
+    latest_weight, next_trial, plan_for, save_day, save_setup, start_trial,
 )
 from app.models import NextTrial, TestTrial
 from app.weekly import REPORT_WEEKS, build_week, week_ready
@@ -240,15 +240,15 @@ def check_page(request: Request, token: str, day: int | None = None,
     plan = plan_for(db, trial)
     w = summary_week(today, log_list)
     summary = week_summary(trial, log_list, w, stats=stats) if w else None
-    can_up = bool(w) and can_level_up(log_list, w, decisions)
+    can_up = bool(w) and can_level_up(log_list, w, decisions, trial.height_cm)
     next_level = min(plan[today - 1].level + 1, 2)
     return _page(
         request, "check.html",
-        token=token, a=assess(trial.sex, trial.age, trial.height_cm, trial.weight_kg, stats=stats),
+        token=token, a=assess(trial.sex, trial.age, trial.height_cm, latest_weight(trial, log_list), stats=stats),
         label=variant_label(trial.plan_variant), plan=plan, logs={log.day: log for log in log_list},
         today=today, selected=day if day and 1 <= day <= today else today, days=DAYS,
         level=plan[today - 1].level, streak=streak(log_list, today),
-        doubt=DOUBTS[today % 4] if plateau(log_list, today) else None,
+        doubt=DOUBTS[today % 4] if plateau(log_list, today, trial.height_cm) else None,
         summary=summary, can_up=can_up, decided=decisions.get(w) if w else None,
         next_level=next_level, next_notes=() if trial.plan_variant == "high_risk" else LEVEL_NOTES[next_level],
         week=week_of(today), finished=not days_left(trial, today_kst()), kakao=_kakao(request, db, token),
@@ -267,7 +267,10 @@ def level(request: Request, token: str, w: int, choice: str = Form(""), db: Sess
         return _to_setup(token)
     logs = get_logs(db, token)
     ok = choice in ("up", "keep") and summary_week(current_day(trial, today_kst()), logs) == w
-    if not ok or not can_level_up(logs, w, get_decisions(db, token)):
+    decisions = get_decisions(db, token)
+    if ok and w in decisions:  # 버튼을 두 번 누름: 첫 선택 그대로 기록 화면으로
+        return RedirectResponse(f"/c/{token}", status_code=303)
+    if not ok or not can_level_up(logs, w, decisions, trial.height_cm):
         return _error(request, 400, "지금은 강도를 정할 수 없어요. 기록 화면에서 다시 확인해 주세요.")
     decide_level(db, token, w, choice == "up")
     return RedirectResponse(f"/c/{token}", status_code=303)
@@ -374,7 +377,7 @@ def plan_pdf(request: Request, token: str, db: Session = Depends(get_db)):
 @router.get("/c/{token}/week/{w}.pdf")
 def week_pdf(request: Request, token: str, w: str, db: Session = Depends(get_db), stats: dict = Depends(get_stats)):
     trial = get_trial(db, token)
-    week = int(w) if w.isdigit() else 0
+    week = int(w) if w.isdecimal() else 0
     if trial is None or not 1 <= week <= WEEKS:
         return _error(request, 404, "계획표를 찾을 수 없어요.")
     if not trial.setup_done:

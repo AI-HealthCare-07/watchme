@@ -458,7 +458,8 @@ def test_level_post_rejected_cases(client):
     assert client.post(f"{loc}/week/1/level", data={"choice": "sideways"}).status_code == 400
     assert client.post(f"{loc}/week/2/level", data={"choice": "up"}).status_code == 400  # 아직 안 온 주
     assert client.post(f"{loc}/week/1/level", data={"choice": "up"}).status_code == 303
-    assert client.post(f"{loc}/week/1/level", data={"choice": "up"}).status_code == 400  # 두 번째
+    again = client.post(f"{loc}/week/1/level", data={"choice": "keep"})  # 두 번 눌러도 오류 없이 첫 선택 유지
+    assert again.status_code == 303 and again.headers["location"] == loc
     _plateau_week(client, loc, 2)
     assert client.post(f"{loc}/week/2/level", data={"choice": "up"}).status_code == 303
     routes.DAY_PER_IP.hits.clear()  # 기록 저장이 많아 분당 제한을 비움
@@ -697,3 +698,46 @@ def test_landing_example_is_ring_gauges(client):
         pct = abs(round((vs - 1) * 100))
         assert f'aria-label="{vs_text(vs)}"' in page
         assert f'data-count="{pct}">{pct}</span>%' in page  # JS가 없어도 최종 숫자
+
+
+@pytest.mark.parametrize("height,weight", [("165", "45"), ("165", "56")])  # BMI 16.5 저체중, 20.6 정상
+def test_no_weight_loss_push_below_bmi_23(client, height, weight):
+    loc = client.post("/start", data=FORM | {"height_cm": height, "weight_kg": weight}).headers["location"].removesuffix("/result")
+    client.post(f"{loc}/setup", data=SETUP)
+    _plateau_week(client, loc, 1, weights=(weight, weight))
+    page = client.get(loc).text
+    assert "1주차 요약" in page
+    assert "정말 다 지켰어요" not in page and "체중이 그대로" not in page
+    assert client.post(f"{loc}/week/1/level", data={"choice": "up"}).status_code == 400
+
+
+def test_underweight_result_does_not_praise_weight(client):
+    def result(weight):
+        return client.get(client.post("/start", data=FORM | {"weight_kg": weight}).headers["location"]).text
+    assert "지금 체중이 좋아요" not in result("50") and "더 줄이지 말고" in result("50")  # BMI 17.3
+    assert "지금 체중이 좋아요" in result("60")  # BMI 20.8
+
+
+def test_check_page_risk_uses_latest_weight(client):
+    loc = _start_and_setup(client)  # 170cm 80kg = BMI 27.7
+    assert "BMI 27.7" in client.get(loc).text
+    _set_day(client, loc, 3)
+    _log(client, loc, 1, weight="75")
+    _log(client, loc, 2, weight="70")
+    _log(client, loc, 3)  # 체중 없이 기록해도 마지막 체중 유지
+    page = client.get(loc).text
+    assert "BMI 24.2" in page and "BMI 27.7" not in page
+
+
+def test_bad_addresses_show_korean_page(client):
+    loc = _start_and_setup(client)
+    for path in (f"{loc}?day=abc", "/c/nope/week/%C2%B2.pdf", "/nope", f"{loc}/week/abc"):
+        r = client.get(path)
+        assert r.status_code == 404, path
+        assert r.headers["content-type"].startswith("text/html") and "앗, 잠깐만요" in r.text, path
+
+
+def test_unexpected_error_shows_korean_page(client, monkeypatch):
+    monkeypatch.setattr(routes, "get_trial", lambda *_: 1 / 0)
+    r = TestClient(app, raise_server_exceptions=False).get("/c/any")
+    assert r.status_code == 500 and "앗, 잠깐만요" in r.text

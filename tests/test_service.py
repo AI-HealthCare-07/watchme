@@ -126,10 +126,11 @@ def test_decide_level_up_keep_and_cap(db):
     assert get_decisions(db, t) == {1: 1, 2: 1, 3: 2, 4: 2}
 
 
-def test_decide_level_twice_rejected(db):
+def test_decide_level_twice_keeps_first(db):
     t = _start(db).token
     decide_level(db, t, 1, True)
-    for week in (1, 0, 5):
+    assert decide_level(db, t, 1, False) == 1
+    for week in (0, 5):
         with pytest.raises(ValueError):
             decide_level(db, t, week, True)
     assert get_decisions(db, t) == {1: 1}
@@ -329,3 +330,28 @@ def test_next_trial_of_test_trial_stays_test(db):
     db.commit()
     new = next_trial(db, old, TODAY, stats=STATS)
     assert db.get(TestTrial, new.token) is not None
+
+
+def test_decide_level_race_keeps_first_choice(db, monkeypatch):
+    t = _start(db).token
+    decide_level(db, t, 1, True)
+    db.expunge_all()
+    monkeypatch.setattr("app.service.get_decisions", lambda _db, _t: {})  # 두 번째 요청이 저장 직전 상태를 본 경우
+    assert decide_level(db, t, 1, False) == 1
+    assert get_decisions(db, t) == {1: 1}
+
+
+def test_save_day_race_updates_instead_of_failing(db, monkeypatch):
+    t = _start(db).token
+    save_day(db, t, 1, True, 80.0)
+    db.expunge_all()
+    real, calls = db.get, []
+
+    def stale_get(*args):  # 첫 조회만 아직 기록이 없는 것으로 보인다
+        calls.append(args)
+        return None if len(calls) == 1 else real(*args)
+
+    monkeypatch.setattr(db, "get", stale_get)
+    save_day(db, t, 1, False, 79.5)
+    [log] = get_logs(db, t)
+    assert (log.kept, log.weight_kg) == (False, 79.5)

@@ -51,6 +51,10 @@ def get_stats() -> dict | None:
         return None
 
 
+def bmi_of(height_cm: float, weight_kg: float) -> float:
+    return round(weight_kg / (height_cm / 100) ** 2, 1)
+
+
 def bmi_band(bmi: float) -> str:
     # 대한비만학회 기준
     if bmi < 18.5:
@@ -111,7 +115,7 @@ def assess(sex: str, age: int, height_cm: float, weight_kg: float, stats: dict |
     if group is None:
         raise InvalidInput("해당 연령대의 통계가 없습니다.")
 
-    bmi = round(weight_kg / (height_cm / 100) ** 2, 1)
+    bmi = bmi_of(height_cm, weight_kg)
     band = bmi_band(bmi)
     ht = vs_avg(group["hypertension"], bmi)
     dm = vs_avg(group["diabetes"], bmi)

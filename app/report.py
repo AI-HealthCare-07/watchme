@@ -40,5 +40,5 @@ def build_report(trial: Trial, logs: list[DayLog], today: date, stats: dict | No
         before=before,
         after=assess(trial.sex, trial.age, trial.height_cm, end, stats=stats) if end is not None else None,
         enough_data=len(weighed) >= 2 and len(logs) >= 10,
-        plateau=plateau(logs, DAYS),
+        plateau=plateau(logs, DAYS, trial.height_cm),
     )

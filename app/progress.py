@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from app.models import DayLog, Trial
 from app.plan import MAX_LEVEL, level_on, week_days
-from app.risk import Assessment, assess
+from app.risk import Assessment, assess, bmi_of
 
 
 def streak(logs: list[DayLog], today: int) -> int:
@@ -20,12 +20,15 @@ def _weights(logs: list[DayLog], days) -> list[float]:
     return [log.weight_kg for log in sorted(logs, key=lambda log: log.day) if log.day in days and log.weight_kg is not None]
 
 
-def plateau(logs: list[DayLog], end_day: int) -> bool:
-    """최근 7일 중 6일 이상 지켰는데 체중이 그대로거나 늘었음."""
+def plateau(logs: list[DayLog], end_day: int, height_cm: float) -> bool:
+    """최근 7일 중 6일 이상 지켰는데 체중이 그대로거나 늘었음.
+
+    BMI 23 미만은 유지가 목표라(scenario와 같은 기준) 정체로 보지 않는다. 의심 카드·강도 올리기도 이 판단을 따른다.
+    """
     window = range(end_day - 6, end_day + 1)
     kept = sum(log.kept for log in logs if log.day in window)
     w = _weights(logs, window)
-    return kept >= 6 and len(w) >= 2 and w[-1] >= w[0]
+    return kept >= 6 and len(w) >= 2 and w[-1] >= w[0] and bmi_of(height_cm, w[-1]) >= 23
 
 
 def summary_week(today: int, logs: list[DayLog]) -> int | None:
@@ -64,9 +67,9 @@ def week_summary(trial: Trial, logs: list[DayLog], week: int, stats: dict | None
         weight_change=round(w[-1] - w[0], 1) if two else None,
         before=a(w[0]) if two else None,
         after=a(w[-1]) if two else None,
-        plateau=plateau(logs, days[-1]),
+        plateau=plateau(logs, days[-1], trial.height_cm),
     )
 
 
-def can_level_up(logs: list[DayLog], week: int, decisions: dict[int, int]) -> bool:
-    return plateau(logs, 7 * week) and week not in decisions and level_on(decisions, 7 * week) < MAX_LEVEL
+def can_level_up(logs: list[DayLog], week: int, decisions: dict[int, int], height_cm: float) -> bool:
+    return plateau(logs, 7 * week, height_cm) and week not in decisions and level_on(decisions, 7 * week) < MAX_LEVEL
