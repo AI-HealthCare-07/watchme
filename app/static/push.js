@@ -46,11 +46,17 @@
     }
   };
   const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
-  // 카톡 안 브라우저에서 폰의 기본 브라우저로 넘긴다. 공식 문서에 없는 주소라 안 열릴 때를 위해 복사도 남긴다
-  const openOutside = () => Object.assign(document.createElement("a"), {
-    className: "btn btn-sm", textContent: "브라우저로 열기",
-    href: `kakaotalk://web/openExternal?url=${encodeURIComponent(location.origin + scope)}`,
-  });
+  // 카톡 밖으로 넘긴다. 안드로이드는 크롬을 콕 집는다: 기본 브라우저가 삼성 인터넷이면 다크 모드에서 화면을 어둡게 바꾼다.
+  // 아이폰은 기본 브라우저로(공식 문서에 없는 주소). 안 열릴 때를 위해 복사도 남긴다
+  const openOutside = () => {
+    const android = /Android/i.test(navigator.userAgent);
+    return Object.assign(document.createElement("a"), {
+      className: "btn btn-sm", textContent: android ? "크롬으로 열기" : "브라우저로 열기",
+      href: android
+        ? `intent://${location.host}${scope}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end`
+        : `kakaotalk://web/openExternal?url=${encodeURIComponent(location.origin + scope)}`,
+    });
+  };
   const otherBrowser = () =>
     show("크롬(아이폰은 사파리)에서 열면 저녁 알림을 받을 수 있어요.", ...(inKakao ? [openOutside()] : []), button("주소 복사", "linkish", copyUrl));
   const denied = () => show("알림이 꺼져 있어요. 폰 설정에서 Watchme 알림을 켜 주세요.");
