@@ -652,25 +652,33 @@ def test_landing_and_result_are_compact(client):
 
 
 def _views(client):
-    from app.clock import today_kst
     from app.models import LandingView
     with Session(client.engine) as s:
         row = s.get(LandingView, today_kst())
         return row.count if row else 0
 
 
-def test_landing_counts_view_but_not_bots(client):
-    assert client.get("/", headers={"user-agent": "Mozilla/5.0"}).status_code == 200
-    assert _views(client) == 1
-    assert client.get("/", headers={"user-agent": "kakaotalk-scrap/1.0"}).status_code == 200
-    assert _views(client) == 1
+def test_landing_view_counts_only_opened_screen(client):
+    """주소만 읽어 가는 자동 프로그램은 세지 않고, 화면이 열려 story.js가 알려 온 것만 센다."""
+    phone = {"user-agent": "Mozilla/5.0 (iPhone) Safari"}
+    client.get("/", headers=phone)
+    assert _views(client) == 0
+    assert client.post("/seen", headers=phone).status_code == 204
+    assert client.post("/seen", headers=phone).status_code == 204
+    client.post("/seen", headers={"user-agent": "Googlebot/2.1"})
+    assert _views(client) == 2
 
 
-def test_landing_survives_counter_error(client, monkeypatch):
-    def boom(*a):
-        raise RuntimeError("no table")
-    monkeypatch.setattr(routes, "count_landing", boom)
-    assert client.get("/", headers={"user-agent": "Mozilla/5.0"}).status_code == 200
+def test_landing_view_skips_admin(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_KEY", "k" * 32)
+    client.get("/admin", params={"key": "k" * 32})
+    assert client.post("/seen", headers={"user-agent": "Mozilla/5.0"}).status_code == 204
+    assert _views(client) == 0
+
+
+def test_landing_view_rate_limited(client):
+    codes = [client.post("/seen", headers={"user-agent": "Mozilla/5.0"}).status_code for _ in range(31)]
+    assert codes[29:] == [204, 429] and _views(client) == 30
 
 
 def test_landing_hero_counts_up_real_sample_size(client):

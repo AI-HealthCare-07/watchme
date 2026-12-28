@@ -62,4 +62,11 @@
     if (elapsed >= d) go(cur + 1);
   }, STEP);
   go(0);
+
+  // 화면이 1초 넘게 보이면 조회 1번으로 센다. 숨은 탭으로 열렸으면 보일 때까지 기다린다
+  const seen = () => {
+    if (document.hidden) document.addEventListener("visibilitychange", seen, { once: true });
+    else navigator.sendBeacon("/seen");
+  };
+  if (!navigator.webdriver) setTimeout(seen, 1000);
 })();

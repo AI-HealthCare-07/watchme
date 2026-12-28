@@ -243,7 +243,7 @@ erDiagram
 erDiagram
     landing_views {
         date day PK "KST 날짜"
-        int count "랜딩 조회 수 (봇 제외, 중복 포함)"
+        int count "랜딩 화면이 열린 수 (봇·관리자 제외, 중복 포함)"
     }
     send_runs {
         date day PK "KST 날짜"

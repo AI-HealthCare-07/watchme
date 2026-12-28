@@ -1,5 +1,4 @@
 import hashlib
-import logging
 import os
 import time
 from datetime import UTC
@@ -53,7 +52,6 @@ STATIC = Path(__file__).parent / "static"
 ASSET_V = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(STATIC.glob("*.css")) + sorted(STATIC.glob("*.js")))).hexdigest()[:8]
 templates.env.globals["ASSET_V"] = ASSET_V
 router = APIRouter()
-log = logging.getLogger("watchme.metrics")
 
 
 def _page(request: Request, name: str, status: int = 200, **ctx):
@@ -106,12 +104,7 @@ EXAMPLE = ("M", 45, 172, 82)  # 시작 화면 예시 인물
 
 
 @router.get("/")
-def landing(request: Request, db: Session = Depends(get_db), stats: dict | None = Depends(get_stats)):
-    try:
-        count_landing(db, request.headers.get("user-agent", ""), today_kst())
-    except Exception:
-        db.rollback()  # 카운터가 깨져도 랜딩은 열려야 한다
-        log.warning("landing count failed")
+def landing(request: Request, stats: dict | None = Depends(get_stats)):
     if stats is None:
         return _page(request, "landing.html", preparing=True)
     example = assess(*EXAMPLE, stats=stats)
@@ -123,6 +116,17 @@ def landing(request: Request, db: Session = Depends(get_db), stats: dict | None 
                  free_days={d.day for d in plan if d.free_meal},
                  demo_morning=messages.morning(demo, demo.date.weekday() == 6),
                  demo_evening=messages.evening(1, False, False), buttons=messages.BUTTON)
+
+
+@router.post("/seen")
+def landing_seen(request: Request, db: Session = Depends(get_db)):
+    """랜딩 화면이 실제로 열렸을 때 story.js가 부른다. 주소만 읽어 가는 자동 프로그램은 세지 않으려고."""
+    if not DAY_PER_IP.hit(client_ip(request), time.time()):
+        return _too_many(request)
+    from app.admin import is_admin  # admin이 routes를 가져오므로 순환을 피해 여기서
+    if not is_admin(request):
+        count_landing(db, request.headers.get("user-agent", ""), today_kst())
+    return Response(status_code=204)
 
 
 @router.get("/start")

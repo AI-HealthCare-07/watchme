@@ -212,7 +212,7 @@ Location: /c/Xb3k...Q9/result
 | 22 | GET | `/admin` | 운영 지표 화면 (관리자 쿠키 필요) | 200 HTML · `ADMIN_KEY` 없음/쿠키 없음 404 · 모두 `Cache-Control: no-store`, `X-Robots-Tag: noindex` |
 | 22a | GET | `/admin?key=…` | 관리자 들어가기 | 맞으면 303 → `/admin` + 쿠키 `wm_admin`(키의 SHA-256, HttpOnly, 180일) · 틀리면 404 · IP당 10분 10번 넘으면 429 |
 
-- 랜딩 `GET /`은 열릴 때마다 `landing_views` 그날 행에 +1(봇 제외). 저장이 실패해도 랜딩은 그대로 200.
+- `POST /seen`(204): 랜딩 화면이 1초 넘게 보이면 `story.js`가 불러 `landing_views` 그날 행에 +1(봇·관리자 제외, IP당 1분 30회 넘으면 429). `GET /` 자체는 세지 않음(2026-12-28 변경).
 - 관리자 쿠키가 있는 브라우저로 `POST /start` 하면 그 체험을 `test_trials`에 적어 지표에서 뺌.
 - cron `python -m scripts.send`는 실행마다 `send_runs`에 종류별(`morning`·`evening`·`push`) 보냄·실패 수를 더함.
 

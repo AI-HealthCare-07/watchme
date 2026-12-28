@@ -44,5 +44,5 @@
       <td>{{ s.sent }}</td><td{% if s.failed %} class="bad"{% endif %}>{{ s.failed }}</td></tr>{% endfor %}
   </table></div>{% else %}<p class="muted">기록 없음</p>{% endif %}
 </section>
-<p class="muted">집계 기준: {{ m.since.isoformat() ~ "부터" if m.since else "처음부터" }} · 관리자 브라우저로 시작한 체험은 제외 · 조회수는 중복 포함 · 끝나고 90일 지난 체험은 자동 삭제되어 빠져요.</p>
+<p class="muted">집계 기준: {{ m.since.isoformat() ~ "부터" if m.since else "처음부터" }} · 관리자 브라우저로 시작한 체험은 제외 · 조회수는 화면이 실제로 열린 횟수(중복 포함, 관리자 제외, 2026-12-28 전에는 자동 프로그램도 섞임) · 끝나고 90일 지난 체험은 자동 삭제되어 빠져요.</p>
 {% endblock %}
