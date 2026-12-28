@@ -8,6 +8,8 @@ services:
       KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:-}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
       TOKEN_KEY: ${TOKEN_KEY:-}
+      # 저녁 폰 알림 (비면 꺼짐). 32바이트 base64url
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       # AI 한 줄 요청 (키가 비면 AI 기능 꺼짐, 모델은 비우면 app/ai.py 기본값)
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}

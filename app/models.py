@@ -120,3 +120,13 @@ class TestTrial(Base):
 
     # 관리자 브라우저로 시작한 체험 = 지표에서 뺀다. 지우기는 purge가 맡는다
     token: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+class PushSub(Base):
+    __tablename__ = "push_subs"
+
+    # 저녁 폰 알림을 켠 기기. 알림 주소가 곧 기기
+    endpoint: Mapped[str] = mapped_column(Text, primary_key=True)
+    token: Mapped[str] = mapped_column(String(64), ForeignKey("trials.token", ondelete="CASCADE"))
+    last_sent: Mapped[date | None]  # KST 날짜. 하루 한 번만
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
