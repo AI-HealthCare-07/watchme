@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.clock import KST
-from app.models import AiPick, DayLog, KakaoAccount, LandingView, NextTrial, SendRun, TestTrial, Trial, TrialOwner
+from app.models import AiPick, DayLog, KakaoAccount, LandingView, NextTrial, PushSub, SendRun, TestTrial, Trial, TrialOwner
 
 BOT = re.compile(r"bot|crawl|spider|slurp|scrap|facebookexternalhit|preview|headless|curl|wget|python", re.I)
 
@@ -105,6 +105,7 @@ class Metrics:
     next_count: int
     ai: dict[str, int]
     sends: list[SendDay]
+    push_on: int
     since: date | None
 
 
@@ -161,4 +162,5 @@ def collect(db: Session, today: date, since: date | None) -> Metrics:
     return Metrics(
         kakao=kakao, daily=daily, funnel=funnel, retention=retention,
         next_count=sum(t in trials for t in db.scalars(select(NextTrial.token))),
-        ai=ai, sends=[SendDay(r.day, r.kind, r.sent, r.failed) for r in runs], since=since)
+        ai=ai, sends=[SendDay(r.day, r.kind, r.sent, r.failed) for r in runs],
+        push_on=len(set(db.scalars(select(PushSub.token))) & trials.keys()), since=since)

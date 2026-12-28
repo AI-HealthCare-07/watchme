@@ -109,7 +109,7 @@ def test_admin_page_shows_send_failures(client, monkeypatch):
         record_run(s, today_kst(), "morning", 5, 2)
     _login(client)
     html = client.get("/admin").text
-    sends = html[html.index("카톡 발송"):]
+    sends = html[html.index("알림 발송"):]
     assert ">5<" in sends and 'class="bad"' in sends
 
 
@@ -118,3 +118,20 @@ def test_admin_junk_cookie_is_not_500(client, monkeypatch):
     junk = {"cookie": b"wm_admin=" + bytes([0xFF]) * 64}  # Starlette는 쿠키를 latin-1로 풀어 비ASCII 문자열이 된다
     assert client.get("/admin", headers=junk).status_code == 404
     assert client.post("/start", data=FORM, headers=junk).status_code == 303
+
+
+def test_admin_shows_push(client, monkeypatch):
+    from app import push
+    from app.clock import today_kst
+    from app.metrics import record_run
+    from tests.test_push import FCM
+    monkeypatch.setenv("ADMIN_KEY", KEY)
+    token = client.post("/start", data=FORM).headers["location"].split("/")[2]
+    with Session(client.engine) as s:
+        push.subscribe(s, token, FCM)
+        record_run(s, today_kst(), "push", 4, 0)
+    _login(client)
+    html = client.get("/admin").text
+    assert "폰 알림 켬: 1명" in html
+    sends = html[html.index("알림 발송"):]
+    assert "<td>폰 알림</td>" in sends and "<td>저녁</td>" not in sends

@@ -159,3 +159,14 @@ def test_seed_demo_trial_is_test(db):
     token = seed(db, D, stats=STATS)
     assert db.get(TestTrial, token) is not None
     assert collect(db, D, None).funnel[1].count == 0
+
+
+def test_push_on_counts_trials_not_devices(db):
+    from app import push
+    a, test = _trial(db), _trial(db)
+    push.subscribe(db, a, "https://fcm.googleapis.com/1")
+    push.subscribe(db, a, "https://fcm.googleapis.com/2")
+    push.subscribe(db, test, "https://fcm.googleapis.com/3")
+    db.add(TestTrial(token=test))
+    db.commit()
+    assert collect(db, D, None).push_on == 1

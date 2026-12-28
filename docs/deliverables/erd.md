@@ -1,16 +1,16 @@
 # ERD
 
 - 기준: `app/models.py` (SQLAlchemy 2.0, 운영 PostgreSQL 16 / 로컬·테스트 SQLite)
-- 표 생성: 앱 시작 시 `Base.metadata.create_all` (마이그레이션 도구 없음 → 2단계부터는 **새 표만 추가**, 기존 표 변경 없음). 지금 표 11개: 1단계 3 · 2단계 4 · 3단계 1 · 운영 지표 3
+- 표 생성: 앱 시작 시 `Base.metadata.create_all` (마이그레이션 도구 없음 → 2단계부터는 **새 표만 추가**, 기존 표 변경 없음). 지금 표 12개: 1단계 3 · 2단계 4 · 3단계 1 · 운영 지표 3 · 폰 알림 1
 - 개인 식별 정보(이름·연락처·이메일)는 어느 표에도 없어요. 체험은 추측 불가능한 토큰(`secrets.token_urlsafe(16)`, 22자)으로만 찾아요.
 
-## 0. 전체 한눈에 (표 11개)
+## 0. 전체 한눈에 (표 12개)
 
 <p><img src="erd.png" alt="표 11개 전체 ERD"></p>
 
 - 가운데 `trials`(체험)가 중심이에요. 1단계 기록 2개·AI 1개·카카오 연결이 모두 `token`으로 이어져요.
 - 오른쪽 위 3개(`landing_views`·`send_runs`·`test_trials`)는 운영 지표용이라 다른 표와 FK가 없어요. `test_trials.token`은 체험 토큰을 적어 두기만 해요.
-- 이미지 원본은 아래 Mermaid예요(GitHub에서 바로 그려져요). 열 설명은 1~4장에 있어요.
+- 이미지는 `push_subs`를 넣기 전(표 11개) 그림이에요. 아래 Mermaid가 최신이에요(GitHub에서 바로 그려져요). 열 설명은 1~4장에 있어요.
 
 <details><summary>Mermaid 원본</summary>
 
@@ -24,6 +24,7 @@ erDiagram
     kakao_accounts ||--o{ sent_messages : "발송 기록"
     trials ||--o| next_trials : "이전 체험"
     trials ||--o| next_trials : "다음 30일"
+    trials ||--o{ push_subs : "폰 알림 기기"
 
     trials {
         string token PK
@@ -93,6 +94,12 @@ erDiagram
     }
     test_trials {
         string token PK
+    }
+    push_subs {
+        text endpoint PK
+        string token FK
+        date last_sent
+        datetime created_at
     }
 ```
 
@@ -240,7 +247,7 @@ erDiagram
     }
     send_runs {
         date day PK "KST 날짜"
-        string kind PK "morning | evening"
+        string kind PK "morning | evening | push"
         int sent "보냄 합계"
         int failed "실패 합계"
     }
@@ -257,3 +264,11 @@ erDiagram
 
 - 세 표 모두 서버가 켜질 때 자동으로 만들어져요. 기존 표는 바꾸지 않았어요.
 - 집계는 `/admin`을 열 때마다 `app/metrics.py` `collect()`가 해요(캐시 없음).
+
+## 5. 저녁 폰 알림 표 — ✅ 구현, 2026-12-28
+
+출처: `docs/superpowers/specs/2026-12-28-watchme-first-record-push-design.md`, `app/models.py` `PushSub`.
+
+| 표 | 역할 | 핵심 규칙 |
+|---|---|---|
+| `push_subs` | 저녁 알림을 켠 기기 | PK `endpoint`(푸시 서버가 준 알림 주소), FK `token`(ON DELETE CASCADE). `last_sent`(KST 날짜)를 **먼저 바꾸고** 보내서 하루 한 번만. 끄기·410 응답·체험 삭제 때 지워요 |

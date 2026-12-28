@@ -30,17 +30,17 @@
   <ul class="mlist">{% for r in m.retention %}
     <li><span>{{ r.day }}일째</span>{% if r.eligible %}<b>{{ r.kept }}/{{ r.eligible }}명</b> <small class="muted">{{ (r.kept * 100 / r.eligible)|round|int }}%</small>{% else %}<span class="muted">아직 없음</span>{% endif %}</li>
   {% endfor %}</ul>
-  <p class="muted">30일 완주 후 다음 도전: {{ m.next_count }}명</p>
+  <p class="muted">30일 완주 후 다음 도전: {{ m.next_count }}명 · 저녁 폰 알림 켬: {{ m.push_on }}명</p>
 </section>
 <section class="card">
   <h2>AI 한 줄 요청</h2>
   <p>반영 {{ m.ai.ok }} · 뺄 것 없음 {{ m.ai.empty }} · 실패 {{ m.ai.failed }}</p>
 </section>
 <section class="card">
-  <h2>카톡 발송 <small>최근 7일</small></h2>
+  <h2>알림 발송 <small>최근 7일</small></h2>
   {% if m.sends %}<div class="scroll-x"><table class="mtable">
     <tr><th>날짜</th><th>때</th><th>보냄</th><th>실패</th></tr>
-    {% for s in m.sends %}<tr><td>{{ s.day.month }}/{{ s.day.day }}</td><td>{{ "아침" if s.kind == "morning" else "저녁" }}</td>
+    {% for s in m.sends %}<tr><td>{{ s.day.month }}/{{ s.day.day }}</td><td>{{ {"morning": "아침", "evening": "저녁", "push": "폰 알림"}[s.kind] }}</td>
       <td>{{ s.sent }}</td><td{% if s.failed %} class="bad"{% endif %}>{{ s.failed }}</td></tr>{% endfor %}
   </table></div>{% else %}<p class="muted">기록 없음</p>{% endif %}
 </section>

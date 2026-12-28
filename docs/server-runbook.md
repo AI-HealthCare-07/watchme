@@ -196,3 +196,15 @@
 - cron: `@reboot sleep 60 && cd $HOME/edge && docker compose up -d >> $HOME/reboot.log 2>&1` (watchme caddy 줄 대체). evrd.fyi DDNS cron은 그대로 watchme.
 - 되돌리기: edge `docker compose down` → watchme를 `9cb84d1`(caddy 서비스 있던 마지막 커밋)로 배포.
 - 사이트 추가·문제 시: edge `README.md`.
+
+## 20. 저녁 폰 알림 (웹 푸시, 2026-12-28)
+- 키 만들기 (값은 출력하지 않음, 이미 있으면 그대로):
+  - `cd ~/watchme && { grep -q "^VAPID_PRIVATE_KEY=." .env || python3 -c "import base64,os;print(chr(10)+'VAPID_PRIVATE_KEY='+base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip('='))" >> .env; } && docker compose up -d`
+  - 비우면 알림 버튼이 숨고 발송도 안 함. **키를 바꾸면 켜 둔 사람이 모두 다시 켜야 하므로 바꾸지 않는다.**
+- 새 표 `push_subs`는 서버가 켜질 때 자동으로 생긴다. cron은 그대로(30분마다 `scripts.send`가 폰 알림 → 카톡 순서로 보냄).
+- 확인: `/admin` "저녁 폰 알림 켬", "알림 발송" 표의 "폰 알림" 줄. 실패는 `~/send.log`에 `push fcm.googleapis.com status 403`처럼 푸시 서버 이름과 상태만 남는다.
+  - 403: 서명 키가 켤 때와 다름. 404·410: 사용자가 지운 기기라 자동 삭제(정상).
+- 폰으로 한 통 보내 보기 (가장 최근에 켠 기기):
+  - `docker compose exec -T app python -c "from sqlalchemy import select; from app import push; from app.db import SessionLocal; from app.models import PushSub; db=SessionLocal(); print(push.send(db.scalars(select(PushSub.endpoint).order_by(PushSub.created_at.desc())).first()))"`
+- 확인한 것: PC 크롬에서 켜기 → 구글 푸시 서버로 내용 없는 푸시 → 알림 도착(2026-12-28).
+- 미확인(폰 필요): 안드로이드 크롬 / 아이폰 홈 화면 앱(내용 없는 푸시가 되는지) / 카톡으로 받은 링크 / 아이폰 홈 화면 앱에서 PDF·리포트를 열고 돌아오기.

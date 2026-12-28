@@ -4,7 +4,7 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 
 | 제출물 | 파일 | 기준 |
 |---|---|---|
-| ERD | [erd.md](erd.md) · [erd.png](erd.png)(표 11개 한 장) | `app/models.py` |
+| ERD | [erd.md](erd.md) · [erd.png](erd.png)(폰 알림 표를 넣기 전 11개 한 장) | `app/models.py` |
 | 요구사항 정의서 | [requirements.md](requirements.md) | `docs/superpowers/specs/` |
 | API 명세서 | [api.md](api.md) | `app/routes.py`, `app/kakao_routes.py` |
 | 와이어프레임 | [wireframes.md](wireframes.md) | `app/templates/`, 화면 캡처 18장 `screenshots/`(카톡 실제 메시지 포함) |
@@ -58,4 +58,4 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 - [ ] PPT 빈칸 채우기: 2장 사용자 숫자·날짜, 8장 영상 링크, 14장 "숫자를 보고 고친 것"
 
 - 데모 체험(`scripts/seed_demo.py`)도 운영 지표에서 빠지게 고침(2026-11-19).
-- 마지막 갱신: 2026-12-28 (main 배포, 테스트 390개 통과)
+- 마지막 갱신: 2026-12-28 (main 배포, 테스트 457개 통과)

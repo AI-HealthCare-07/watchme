@@ -49,11 +49,12 @@ cron: 아침·저녁 카톡 발송 · 매일 백업 · 90일 지난 체험 삭�
 | `progress.py` · `report.py` · `weekly.py` | 주간 요약·의심 카드, 30일 리포트, 주간 리포트·또래 비교 |
 | `pdf.py` · `card.py` · `chart.py` | 주간 PDF, 자랑 카드 PNG, 체중 그래프 SVG |
 | `kakao.py` · `accounts.py` · `notify.py` · `messages.py` | 카카오 API, 계정·연결, 발송, 메시지 문구 |
+| `push.py` · `push_routes.py` | 저녁 폰 알림(웹 푸시): 서명·발송 규칙, 켜기·끄기 경로 |
 | `ai.py` | Gemini 한 줄 요청 |
 | `metrics.py` | 랜딩 조회 카운터, 발송 기록, 지표 집계 |
 
 ## 데이터 모델 · API
-- 표 11개(1단계 3 · 카카오 4 · AI 1 · 운영 지표 3). 이름·연락처는 어느 표에도 없어요 → [docs/deliverables/erd.md](docs/deliverables/erd.md)
+- 표 12개(1단계 3 · 카카오 4 · AI 1 · 운영 지표 3 · 폰 알림 1). 이름·연락처는 어느 표에도 없어요 → [docs/deliverables/erd.md](docs/deliverables/erd.md)
 - 경로 목록 → [docs/deliverables/api.md](docs/deliverables/api.md)
 
 ## 참고 위험도 계산
@@ -68,14 +69,14 @@ python -m venv .venv
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload
 ```
-- 카카오·Gemini·`ADMIN_KEY`가 비어 있으면 그 기능만 꺼지고 나머지는 그대로 동작해요.
+- 카카오·Gemini·`ADMIN_KEY`·`VAPID_PRIVATE_KEY`가 비어 있으면 그 기능만 꺼지고 나머지는 그대로 동작해요.
 - `app/data/korea_stats.json`이 없으면 "준비 중" 화면이 나와요.
 
 ## 테스트
 ```bash
 .venv/Scripts/python -m pytest -q
 ```
-390개(통계 스크립트 테스트 2개는 `.[stats]`까지 설치해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini는 실제 호출 없이 테스트해요.
+457개(통계 스크립트 테스트 2개는 `.[stats]`까지 설치해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini·푸시 서버는 실제 호출 없이 테스트해요.
 
 ## 배포 · 운영
 집 노트북(Ubuntu Server)에서 Docker Compose(app·db)로 운영하고, HTTPS는 서버 공용 `~/edge` 프로젝트의 Caddy가 맡아요. `git push`하면 서버 훅이 빌드·재시작·헬스 체크까지 해요. SSH는 Tailscale 내부망만, 인터넷엔 80/443만 열려 있어요. 매일 `pg_dump` 백업과 서버 밖 사본, Porkbun DDNS. 자세한 건 [docs/server-runbook.md](docs/server-runbook.md).
@@ -87,7 +88,7 @@ cp .env.example .env
 - 방문 카운터는 날짜별 숫자만 저장(IP·쿠키·브라우저 정보 없음)
 
 ## 로드맵
-- ✅ 1단계 무료 30일 체험 · ✅ 2단계 카카오 · ✅ 3단계 AI 한 줄 요청 · ✅ 주간 리포트 · ✅ 운영 지표 · ✅ 알림 시간 선택
+- ✅ 1단계 무료 30일 체험 · ✅ 2단계 카카오 · ✅ 3단계 AI 한 줄 요청 · ✅ 주간 리포트 · ✅ 운영 지표 · ✅ 알림 시간 선택 · ✅ 첫날 카드·저녁 폰 알림
 - 다음: 카카오톡 채널, 효도 구독·결제(사업자 정리 후)
 
 ## 문서
