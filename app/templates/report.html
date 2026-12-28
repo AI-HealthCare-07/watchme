@@ -59,5 +59,6 @@
   {% else %}<form method="post" action="/c/{{ token }}/next"><button class="btn">다음 30일 도전하기</button></form>{% endif %}
 </div>
 {% endif %}
+<p class="del"><a href="/c/{{ token }}/delete">내 기록 지우기</a></p>
 {% endblock %}
 {% block cta %}{% if report is none %}<a class="btn" href="/c/{{ token }}">오늘 기록하러 가기</a>{% else %}<a class="btn btn-soft" href="/c/{{ token }}">기록 화면으로</a>{% endif %}{% endblock %}

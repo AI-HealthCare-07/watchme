@@ -24,8 +24,10 @@
   }
 
   const show = (text, ...buttons) => {
+    const focused = box.contains(document.activeElement); // 누른 버튼이 사라져도 키보드·화면낭독기가 자리를 잃지 않게
     box.replaceChildren(...(text ? [Object.assign(document.createElement("p"), { textContent: text })] : []), ...buttons);
     box.hidden = false;
+    if (focused) (buttons[0] ?? box).focus();
   };
   const button = (label, cls, onclick) =>
     Object.assign(document.createElement("button"), { type: "button", className: cls, textContent: label, onclick });
@@ -52,7 +54,8 @@
   const on = (sub) => show(`🔔 ${time} 알림 켜짐`, button("끄기", "linkish", () => turnOff(sub)));
 
   async function turnOn(e) {
-    e.target.disabled = true;
+    if (e.target.ariaDisabled === "true") return; // disabled로 막으면 초점이 사라진다
+    e.target.ariaDisabled = "true";
     let sub;
     try {
       // 아이폰은 누른 직후에만 권한을 물을 수 있어서 가장 먼저 부른다
@@ -64,9 +67,10 @@
       await post("push", sub.endpoint);
       on(sub);
       turnOffOthers(reg).catch(() => {});
-    } catch {
+    } catch (err) {
       await sub?.unsubscribe().catch(() => {}); // 서버가 모르는 구독이 '켜짐'으로 보이지 않게
-      ask("알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.", turnOn);
+      ask(err.message === "409" ? "알림은 기기 5대까지 켤 수 있어요. 다른 기기에서 끈 뒤 다시 눌러 주세요."
+        : "알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.", turnOn);
     }
   }
 

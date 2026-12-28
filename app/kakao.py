@@ -129,3 +129,11 @@ def send_memo(access_token: str, text: str, url: str, button: str) -> None:
 
 def unlink(access_token: str) -> None:
     _call("POST", f"{API}/v1/user/unlink", access_token)
+
+
+def forget(refresh_token_enc: str) -> None:
+    """저장해 둔 토큰으로 카카오 쪽 동의 철회. 실패해도 우리 쪽 정보는 지우므로 로그만 남긴다."""
+    try:
+        unlink(refresh(decrypt(refresh_token_enc)).access_token)
+    except KakaoError as e:
+        print(f"kakao unlink failed: {e}")

@@ -76,14 +76,14 @@ cp .env.example .env
 ```bash
 .venv/Scripts/python -m pytest -q
 ```
-468개(통계 스크립트 테스트 2개는 `.[stats]`까지 설치해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini·푸시 서버는 실제 호출 없이 테스트해요.
+481개(통계 스크립트 테스트 2개는 `.[stats]`까지 설치해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini·푸시 서버는 실제 호출 없이 테스트해요.
 
 ## 배포 · 운영
 집 노트북(Ubuntu Server)에서 Docker Compose(app·db)로 운영하고, HTTPS는 서버 공용 `~/edge` 프로젝트의 Caddy가 맡아요. `git push`하면 서버 훅이 빌드·재시작·헬스 체크까지 해요. SSH는 Tailscale 내부망만, 인터넷엔 80/443만 열려 있어요. 매일 `pg_dump` 백업과 서버 밖 사본, Porkbun DDNS. 자세한 건 [docs/server-runbook.md](docs/server-runbook.md).
 
 ## 보안 · 개인정보
 - 추측 불가능한 토큰 링크(`/c/{token}`), `noindex`·`no-referrer`, 요청 제한
-- 이름·연락처 수집 없음, 체험 종료 90일 뒤 자동 삭제
+- 이름·연락처 수집 없음, 체험 종료 90일 뒤 자동 삭제, 사용자가 직접 바로 지우기, 건강 정보 별도 동의
 - 카카오 리프레시 토큰은 Fernet 암호화, AI에는 한 줄 요청과 후보 목록만 보냄
 - 방문 카운터는 날짜별 숫자만 저장(IP·쿠키·브라우저 정보 없음)
 

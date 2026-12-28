@@ -66,7 +66,7 @@
     const s = steps[cur];
     if (!valid(s)) {
       s.classList.add("invalid");
-      s.querySelector(".num input")?.focus();
+      s.querySelector(".num input:invalid, .agree input:invalid")?.focus();
       return;
     }
     if (cur < steps.length - 1) return show(cur + 1, "fwd");

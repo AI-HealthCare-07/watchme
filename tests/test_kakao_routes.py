@@ -338,3 +338,12 @@ def test_welcome_uses_account_times(client, kakao_env, monkeypatch):
 def test_landing_kakao_messages_have_typing_dots(client, kakao_env):
     page = client.get("/").text
     assert page.count('class="typing"') == 2
+
+
+def test_kakao_bar_says_kakao_message_is_silent(client, kakao_env, monkeypatch):
+    """저녁 폰 알림이 켜져 있어도 헷갈리지 않게, 울리지 않는 건 카톡 메시지라고 적는다."""
+    kakao_api(monkeypatch)
+    loc = _start_and_setup(client)
+    login(client, f"{loc}/kakao")
+    page = client.get(loc).text
+    assert "카톡 메시지는 소리 없이 와요" in page and "폰 알림은 울리지 않아요" not in page

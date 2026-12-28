@@ -49,7 +49,7 @@ def test_subscribe_rejects(client, push_env):  # noqa: F811
     assert client.post(f"{loc}/push", data={"endpoint": "https://evil.com/a"}).status_code == 400
     assert client.post(f"{loc}/push").status_code == 400
     assert client.post("/c/nope/push", data={"endpoint": FCM}).status_code == 404
-    assert [client.post(f"{loc}/push", data={"endpoint": f"{FCM}{i}"}).status_code for i in range(6)] == [204] * 5 + [400]
+    assert [client.post(f"{loc}/push", data={"endpoint": f"{FCM}{i}"}).status_code for i in range(6)] == [204] * 5 + [409]
 
 
 @pytest.mark.parametrize("path", ["push", "push/off"])

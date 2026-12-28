@@ -15,7 +15,7 @@ from app.clock import KST, today_kst as _today
 from app.risk import get_stats
 from tests.test_risk import STATS
 
-FORM = {"sex": "M", "birth_year": str(_today().year - 45), "height_cm": "170", "weight_kg": "80"}
+FORM = {"sex": "M", "birth_year": str(_today().year - 45), "height_cm": "170", "weight_kg": "80", "agree": "1"}
 
 
 @pytest.fixture
@@ -42,7 +42,8 @@ PRIVACY = ("수집 항목: 성별·나이·키·몸무게, 생활 답변(식사 
            "일일 체크 기록. 이름·연락처는 받지 않아요. 보관: 체험 종료 후 90일. "
            "카카오로 연결하면 카카오 회원번호와 메시지 발송 권한(암호화 보관)을 저장해요. 연결을 끊으면 바로 지워요. "
            "한 줄 요청을 적으면 그 내용은 AI(구글 Gemini)로 보내고, 체험과 함께 지워요. "
-           "알림을 켜면 이 기기의 알림 주소를 저장하고, 끄면 바로 지워요.")
+           "알림을 켜면 이 기기의 알림 주소를 저장하고, 끄면 바로 지워요. "
+           "기록 화면 맨 아래 '내 기록 지우기'로 언제든 모두 지울 수 있어요.")
 
 
 def _start_only(client):
@@ -834,3 +835,17 @@ def test_error_page_back_link(client):
     assert f'href="{loc}"' in client.get(f"{loc}/week/2").text  # 아직 안 열린 주(400)
     missing = client.get("/c/nope")
     assert 'href="/c/nope"' not in missing.text and "처음으로" in missing.text
+
+
+def test_start_needs_health_consent(client):
+    page = client.get("/start").text
+    assert re.search(r'<input type="checkbox" name="agree" value="1" required\s*>', page) and "건강 정보" in page
+    r = client.post("/start", data={k: v for k, v in FORM.items() if k != "agree"})
+    assert r.status_code == 400 and 'value="80"' in r.text and "동의" in r.text
+    with Session(client.engine) as s:
+        assert s.scalars(select(Trial)).first() is None
+
+
+def test_start_keeps_consent_after_other_error(client):
+    r = client.post("/start", data=FORM | {"weight_kg": "5"})
+    assert r.status_code == 400 and re.search(r'name="agree" value="1" required checked', r.text)

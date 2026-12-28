@@ -128,10 +128,7 @@ def kakao_unlink(request: Request, token: str, db: Session = Depends(get_db)):
     if acc is None:
         return RedirectResponse(f"/c/{token}", status_code=303)
     if acc.refresh_token_enc:
-        try:  # 카카오 쪽 동의 철회. 실패해도 우리 쪽 정보는 지운다
-            kakao.unlink(kakao.refresh(kakao.decrypt(acc.refresh_token_enc)).access_token)
-        except kakao.KakaoError as e:
-            print(f"kakao unlink failed: {e}")
+        kakao.forget(acc.refresh_token_enc)
     accounts.delete_account(db, acc.kakao_id)
     return RedirectResponse(f"/c/{token}?kakao=unlinked", status_code=303)
 

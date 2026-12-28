@@ -42,8 +42,10 @@ def push_on(request: Request, token: str, endpoint: str = Form(""), db: Session 
         return _too_many(request)
     if get_trial(db, token) is None:
         return _error(request, 404, "체험을 찾을 수 없어요.")
-    if not push.valid_endpoint(endpoint) or not push.subscribe(db, token, endpoint):
+    if not push.valid_endpoint(endpoint):
         return _error(request, 400, "이 기기에는 알림을 켤 수 없어요.")
+    if not push.subscribe(db, token, endpoint):
+        return _error(request, 409, f"알림은 기기 {push.MAX_DEVICES}대까지 켤 수 있어요.")
     return Response(status_code=204)
 
 

@@ -25,7 +25,7 @@ from app.progress import can_level_up, plateau, streak, summary_week, week_summa
 from app.report import build_report, days_left
 from app.risk import LIMITS, InvalidInput, assess, get_stats, group_label, vs_text
 from app.service import (
-    InvalidSetup, apply_ai_request, current_day, decide_level, get_ai_pick, get_decisions, get_logs, get_trial,
+    InvalidSetup, apply_ai_request, current_day, decide_level, delete_records, get_ai_pick, get_decisions, get_logs, get_trial,
     latest_weight, next_trial, plan_for, save_day, save_setup, start_trial,
 )
 from app.models import NextTrial, TestTrial, Trial
@@ -137,6 +137,7 @@ def start(
     birth_year: str = Form(""),
     height_cm: str = Form(""),
     weight_kg: str = Form(""),
+    agree: str = Form(""),
     db: Session = Depends(get_db),
     stats: dict | None = Depends(get_stats),
 ):
@@ -145,9 +146,11 @@ def start(
     now = time.time()
     if not START_PER_IP.hit(client_ip(request), now) or not START_GLOBAL.hit("global", now):
         return _too_many(request)
-    form = {"sex": sex, "birth_year": birth_year, "height_cm": height_cm, "weight_kg": weight_kg}
+    form = {"sex": sex, "birth_year": birth_year, "height_cm": height_cm, "weight_kg": weight_kg, "agree": agree}
     today = today_kst()
     try:
+        if agree != "1":  # 건강 정보(민감정보)라 따로 동의를 받는다
+            raise InvalidInput("건강 정보 사용에 동의해야 시작할 수 있어요.")
         trial = start_trial(
             db, sex, _age(birth_year, today.year), _num(height_cm, float, "키"), _num(weight_kg, float, "몸무게"),
             today=today, stats=stats,
@@ -332,6 +335,30 @@ def report_page(request: Request, token: str, db: Session = Depends(get_db), sta
     chart = weight_svg([(0, trial.weight_kg)] + [(log.day, log.weight_kg) for log in logs if log.weight_kg is not None], DAYS)
     return _page(request, "report.html", token=token, report=report, left=days_left(trial, today),
                  next_token=nxt.next_token if nxt else None, linked=linked, chart=chart)
+
+
+@router.get("/c/{token}/delete")
+def delete_page(request: Request, token: str, db: Session = Depends(get_db)):
+    if get_trial(db, token) is None:
+        return _error(request, 404, "체험을 찾을 수 없어요.")
+    return _page(request, "delete.html", token=token, done=False)
+
+
+@router.post("/c/{token}/delete")
+def delete_trial(request: Request, token: str, db: Session = Depends(get_db)):
+    if not DAY_PER_IP.hit(client_ip(request), time.time()):
+        return _too_many(request)
+    if get_trial(db, token) is None:
+        return _error(request, 404, "체험을 찾을 수 없어요.")
+    for refresh_token in delete_records(db, token):
+        if kakao.enabled():
+            kakao.forget(refresh_token)
+    return RedirectResponse("/deleted", status_code=303)
+
+
+@router.get("/deleted")
+def deleted_page(request: Request):
+    return _page(request, "delete.html", done=True)
 
 
 @router.post("/c/{token}/next")

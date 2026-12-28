@@ -1,6 +1,7 @@
 import json
 import logging
 import secrets
+from collections.abc import Collection
 from datetime import date, timedelta
 
 from sqlalchemy import delete, select
@@ -202,19 +203,41 @@ def next_trial(db: Session, trial: Trial, today: date, stats: dict | None = None
     return new
 
 
+def _delete_trials(db: Session, tokens: Collection[str]) -> int:
+    """체험과 딸린 기록 삭제(커밋은 부르는 쪽). SQLite는 FK cascade가 기본으로 꺼져 있어 기록부터 직접 지움."""
+    for model in (WeekDecision, DayLog, AiPick, TrialOwner, TestTrial, PushSub):
+        db.execute(delete(model).where(model.token.in_(tokens)))
+    db.execute(delete(NextTrial).where(NextTrial.token.in_(tokens) | NextTrial.next_token.in_(tokens)))
+    return db.execute(delete(Trial).where(Trial.token.in_(tokens))).rowcount
+
+
+def delete_records(db: Session, token: str) -> list[str]:
+    """사용자가 직접 지우기: 이 체험과 앞뒤로 이어진 도전 전부.
+
+    남은 체험이 없는 카카오 계정도 지우고, 카카오 쪽 연결을 끊을 수 있게 그 암호화 토큰을 돌려준다."""
+    tokens = {token}
+    while True:
+        links = db.scalars(select(NextTrial).where(NextTrial.token.in_(tokens) | NextTrial.next_token.in_(tokens))).all()
+        found = tokens | {t for link in links for t in (link.token, link.next_token)}
+        if found == tokens:
+            break
+        tokens = found
+    owners = db.scalars(select(TrialOwner.kakao_id).where(TrialOwner.token.in_(tokens)).distinct()).all()
+    _delete_trials(db, tokens)
+    gone = db.scalars(select(KakaoAccount).where(
+        KakaoAccount.kakao_id.in_(owners), ~KakaoAccount.kakao_id.in_(select(TrialOwner.kakao_id)))).all()
+    refresh_tokens = [acc.refresh_token_enc for acc in gone if acc.refresh_token_enc]
+    ids = [acc.kakao_id for acc in gone]
+    db.execute(delete(SentMessage).where(SentMessage.kakao_id.in_(ids)))
+    db.execute(delete(KakaoAccount).where(KakaoAccount.kakao_id.in_(ids)))
+    db.commit()
+    return refresh_tokens
+
+
 def purge_expired(db: Session, today: date) -> int:
     """보관 기간이 끝난 체험과 기록 삭제. 삭제한 체험 수 반환."""
     cutoff = today - timedelta(days=DAYS + RETENTION_DAYS)
-    expired = select(Trial.token).where(Trial.start_date <= cutoff)
-    # SQLite는 FK cascade가 기본으로 꺼져 있어 기록부터 직접 지움
-    db.execute(delete(WeekDecision).where(WeekDecision.token.in_(expired)))
-    db.execute(delete(DayLog).where(DayLog.token.in_(expired)))
-    db.execute(delete(AiPick).where(AiPick.token.in_(expired)))
-    db.execute(delete(TrialOwner).where(TrialOwner.token.in_(expired)))
-    db.execute(delete(NextTrial).where(NextTrial.token.in_(expired) | NextTrial.next_token.in_(expired)))
-    db.execute(delete(TestTrial).where(TestTrial.token.in_(expired)))
-    db.execute(delete(PushSub).where(PushSub.token.in_(expired)))
-    n = db.execute(delete(Trial).where(Trial.start_date <= cutoff)).rowcount
+    n = _delete_trials(db, db.scalars(select(Trial.token).where(Trial.start_date <= cutoff)).all())
     # 남은 체험이 없는 카카오 계정은 토큰째 삭제
     orphans = select(KakaoAccount.kakao_id).where(~KakaoAccount.kakao_id.in_(select(TrialOwner.kakao_id)))
     db.execute(delete(SentMessage).where(

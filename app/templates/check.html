@@ -9,7 +9,7 @@
 {% elif not acc.can_message %}<div class="kbar"><span>⚠️ {{ "카톡 연결이 끊겼어요" if acc.refresh_token_enc is none else "카톡 메시지 동의가 없어요" }}</span><a class="kbtn" href="/c/{{ token }}/kakao">다시 연결</a></div>
 {% else %}<details class="kbar{{ ' on' if acc.notify }}">
   <summary><span>{% if acc.notify %}💬 카카오톡 연결됨 · {{ time_label("morning", acc.morning_at) }} / {{ time_label("evening", acc.evening_at) }}{% else %}🔕 카톡 메시지 꺼짐{% endif %}</span><b>설정</b></summary>
-  {% if acc.notify %}<p>폰 알림은 울리지 않아요. 카톡 '나와의 채팅'을 직접 열어 확인해 주세요.</p>
+  {% if acc.notify %}<p>카톡 메시지는 소리 없이 와요. 카톡 '나와의 채팅'을 직접 열어 확인해 주세요.</p>
   <form class="ktimes" method="post" action="/c/{{ token }}/kakao/times">
     {% for kind, now in (("morning", acc.morning_at), ("evening", acc.evening_at)) %}
     <label>{{ "아침" if kind == "morning" else "저녁" }}<select name="{{ kind }}">
@@ -141,4 +141,5 @@
   <a href="/c/{{ token }}/week/{{ week }}.pdf">{{ week }}주차 계획표 PDF</a>
 </section>
 {% if not (kakao and kakao.account) %}<p class="muted" style="font-size:13px;padding:0 4px">🔑 이 주소가 내 기록 열쇠예요. 즐겨찾기해 두세요.</p>{% endif %}
+<p class="del"><a href="/c/{{ token }}/delete">내 기록 지우기</a></p>
 {% endblock %}

@@ -209,3 +209,8 @@
   - `docker compose exec -T app python -c "from sqlalchemy import select; from app import push; from app.db import SessionLocal; from app.models import PushSub; db=SessionLocal(); print(push.send(db.scalars(select(PushSub.endpoint).order_by(PushSub.created_at.desc())).first()))"`
 - 확인한 것: PC 크롬에서 켜기 → 구글 푸시 서버로 내용 없는 푸시 → 알림 도착(2026-12-28). 안드로이드 폰: 운영 서버에서 보낸 시험 알림이 화면에 뜨고, 누르면 기록 화면이 열림(2026-12-28, 사용자 확인).
 - 미확인(폰 필요): 저녁 9시 자동 발송 / 아이폰 홈 화면 앱(내용 없는 푸시가 되는지) / 카톡으로 받은 링크 / 아이폰 홈 화면 앱에서 PDF·리포트를 열고 돌아오기.
+
+## 21. 내 기록 지우기 (2026-12-28)
+- 사용자가 직접 지우면 운영 DB에서 바로 사라지고 되돌릴 수 없다. `/admin` 숫자도 그만큼 줄어든다.
+- 백업에는 남는다(8장: 서버 최대 7일, PC 최대 30개). **백업으로 복구하면 그 뒤에 지운 기록이 되살아나므로**, 복구한 뒤 지운 요청이 있었는지 확인한다.
+- 카카오 연결 끊기가 실패하면 앱 로그에 `kakao unlink failed: …`만 남고 우리 쪽 정보는 지워진다.

@@ -72,6 +72,10 @@ h1, h2, h3, p { margin: 0; }
 .btn:disabled, .btn[aria-disabled="true"] { background: var(--track); color: var(--faint); cursor: default; transform: none; }
 .btn-dark { background: var(--ink); color: var(--bg); border-radius: 28px; }
 .btn-soft { background: var(--fill); color: var(--ink-2); }
+.btn-danger { background: var(--risk); }
+.del { text-align: center; font-size: 13px; }
+.del a { display: inline-block; padding: 12px; color: var(--faint); }
+.plain { padding-left: 18px; display: grid; gap: 8px; }
 .btn-sm { min-height: 44px; font-size: 15px; border-radius: 12px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -215,9 +219,12 @@ div.kbar > span { padding: 0; margin: 0; flex: 1; }
 .hint { font-size: 13px; color: var(--faint); margin-top: 12px; }
 .ask-line { width: 100%; border: 1.5px solid var(--line); border-radius: 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: 16px; padding: 12px 14px; resize: none; }
 .ask-line:focus { outline: none; border-color: var(--brand); background: var(--card); }
-.step.invalid:has(.num) .hint { color: var(--risk); font-weight: 600; }
+.step.invalid:has(.num input:invalid) .hint { color: var(--risk); font-weight: 600; }
 .step.invalid .pick label { border-color: var(--risk); }
-.step.invalid .num { border-color: var(--risk); }
+.step.invalid .num:has(input:invalid) { border-color: var(--risk); }
+.agree { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; margin-top: 18px; font-size: 14.5px; cursor: pointer; }
+.agree input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+.step.invalid .agree:has(input:invalid) { color: var(--risk); font-weight: 600; }
 
 /* JS가 켜지면: 한 화면에 한 질문 */
 .steps.js .step { display: none; margin: 0; }

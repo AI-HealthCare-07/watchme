@@ -15,7 +15,7 @@
 |---|---|---|
 | `START_PER_IP` | 10분 5회 | `POST /start`, `POST /c/{token}/next` |
 | `START_GLOBAL` | 하루 500회(전체) | `POST /start` |
-| `DAY_PER_IP` | 1분 30회 | `POST /c/{token}/day/{n}`, `POST /c/{token}/week/{w}/level`, `POST /c/{token}/kakao/notify`·`/times`·`/unlink`, `POST /c/{token}/push`·`/push/off` |
+| `DAY_PER_IP` | 1분 30회 | `POST /c/{token}/day/{n}`, `POST /c/{token}/week/{w}/level`, `POST /c/{token}/kakao/notify`·`/times`·`/unlink`, `POST /c/{token}/push`·`/push/off`, `POST /c/{token}/delete` |
 | `AUTH_PER_IP` | 10분 10회 | 카카오 로그인 시작(`/c/{token}/kakao`, `/auth/kakao`) |
 
 초과 시 `429` "요청이 너무 많아요. 잠시 후 다시 시도해 주세요." IP는 프록시가 덮어쓴 `X-Forwarded-For` 첫 값.
@@ -56,6 +56,7 @@
 | `birth_year` | 정수 | 올해−100 ~ 올해−18 (2026년 기준 1926~2008). 서버가 나이 = 올해(KST) − 출생연도로 바꿔 저장 |
 | `height_cm` | 실수 | 120~220 |
 | `weight_kg` | 실수 | 30~250 |
+| `agree` | `1` | 필수. 건강 정보 사용 동의, 없으면 `400` |
 
 - 처리: 출생연도 → 나이 변환 → `assess()`로 검증·위험도 계산 → 계획 종류(`plan_variant`) 결정 → `trials` 행 생성(`start_date` = 오늘 KST).
 - 오류: 통계 파일 없음 `503` / 요청 제한 `429` / 숫자 아님·범위 밖 `400`(입력 폼을 값과 함께 다시 보여 주고 `role="alert"` 메시지).
@@ -64,7 +65,7 @@
 POST /start
 Content-Type: application/x-www-form-urlencoded
 
-sex=M&birth_year=1981&height_cm=172&weight_kg=82
+sex=M&birth_year=1981&height_cm=172&weight_kg=82&agree=1
 ```
 ```http
 HTTP/1.1 303 See Other
@@ -223,8 +224,16 @@ Location: /c/Xb3k...Q9/result
 |---|---|---|---|---|
 | 23 | GET | `/sw.js` | 서비스 워커(범위 `/c/{token}`). 고정 문구 알림, 누르면 기록 화면 | 200 JS, `Cache-Control: no-cache` |
 | 24 | GET | `/c/{token}/manifest.webmanifest` | 홈 화면 아이콘이 내 기록 화면으로 열리게 하는 체험별 매니페스트 | 200 JSON · 없는 체험 404 |
-| 25 | POST | `/c/{token}/push` | `endpoint=`알림 주소. 이 기기 알림 켜기(체험당 5기기) | 204 · 허용 안 된 주소나 여섯 번째 기기 400 |
+| 25 | POST | `/c/{token}/push` | `endpoint=`알림 주소. 이 기기 알림 켜기(체험당 5기기) | 204 · 허용 안 된 주소 400 · 여섯 번째 기기 409 |
 | 26 | POST | `/c/{token}/push/off` | `endpoint=`알림 주소. 끄기(주소 삭제) | 204 |
 
 - 알림 주소는 https이고 구글·애플·모질라·윈도우 푸시 서버일 때만 받아요(서버가 아무 주소로나 요청하지 않게).
 - 서버 → 푸시 서버: 내용 없는 `POST {endpoint}`, VAPID(ES256) 서명, `TTL: 10800`. `404`·`410`이면 그 주소를 지워요.
+
+## 8. 내 기록 지우기 (✅ 구현, 2026-12-28)
+
+| # | 메서드 | 경로 | 설명 | 응답 |
+|---|---|---|---|---|
+| 27 | GET | `/c/{token}/delete` | 확인 화면(여는 것만으로는 지우지 않음) | 200 HTML · 없는 체험 404 |
+| 28 | POST | `/c/{token}/delete` | 이 체험과 이어진 도전 전부 삭제. 남은 체험이 없는 카카오 계정은 연결 끊기까지 | 303 → `/deleted` · 없는 체험 404 · 요청 과다 429 |
+| 29 | GET | `/deleted` | 완료 화면 | 200 HTML |
