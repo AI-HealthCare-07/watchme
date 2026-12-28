@@ -15,7 +15,7 @@
 <meta property="og:image" content="{{ PUBLIC_BASE_URL }}/static/icons/og.png">
 <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-<link rel="manifest" href="/static/manifest.webmanifest">
+{% block manifest %}<link rel="manifest" href="/static/manifest.webmanifest">{% endblock %}
 <link rel="stylesheet" href="/static/app.css?v={{ ASSET_V }}">
 {% block head %}{% endblock %}
 </head>

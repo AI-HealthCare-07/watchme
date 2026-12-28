@@ -1,6 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import risk, kakao_card, kakao_flash %}
+{% from "_macros.html" import risk, kakao_card, kakao_flash, push_box %}
 {% block title %}Watchme · Day {{ today }}{% endblock %}
+{% block manifest %}<link rel="manifest" href="/c/{{ token }}/manifest.webmanifest">{% endblock %}
+{% block head %}{% if push %}<script src="/static/push.js?v={{ ASSET_V }}" defer></script>{% endif %}{% endblock %}
 {% block topbar %}{% if kakao and not finished %}
 {% set acc = kakao.account %}
 {% if not acc %}<div class="kbar"><span>💬 카톡으로 아침 계획·저녁 체크 받기</span><a class="kbtn" href="/c/{{ token }}/kakao">카카오로 연결</a></div>
@@ -34,6 +36,7 @@
 {% set log = logs.get(selected) %}
 
 {% if kakao %}{{ kakao_flash(kakao.flash) }}{% endif %}
+{{ push_box(push, token) }}
 
 {% if selected != today %}<p class="past">📝 지난 기록을 고치는 중이에요 · Day {{ selected }} ({{ d.date.month }}/{{ d.date.day }} {{ "월화수목금토일"[d.date.weekday()] }})<a href="/c/{{ token }}">오늘(Day {{ today }})로 돌아가기 →</a></p>{% endif %}
 

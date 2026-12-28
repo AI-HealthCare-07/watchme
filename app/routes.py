@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from app import accounts, ai, kakao, messages
+from app import accounts, ai, kakao, messages, push
 from app.card import render_card
 from app.chart import weight_svg
 from app.clock import today_kst
@@ -77,6 +77,11 @@ def _kakao(request: Request, db: Session, token: str) -> dict | None:
         return None
     flash = request.query_params.get("kakao")
     return {"account": accounts.owner_of(db, token), "flash": flash if flash in KAKAO_FLASH else None}
+
+
+def _push(db: Session, token: str) -> dict | None:
+    """저녁 폰 알림 상자 표시용. 키가 없으면 None(상자 숨김)."""
+    return {"key": push.public_key(), "time": push.push_time(db, token)} if push.enabled() else None
 
 
 def _num(raw: str, cast, label: str):
@@ -242,6 +247,7 @@ def check_page(request: Request, token: str, day: int | None = None,
     summary = week_summary(trial, log_list, w, stats=stats) if w else None
     can_up = bool(w) and can_level_up(log_list, w, decisions, trial.height_cm)
     next_level = min(plan[today - 1].level + 1, 2)
+    finished = not days_left(trial, today_kst())
     return _page(
         request, "check.html",
         token=token, a=assess(trial.sex, trial.age, trial.height_cm, latest_weight(trial, log_list), stats=stats),
@@ -251,7 +257,8 @@ def check_page(request: Request, token: str, day: int | None = None,
         doubt=DOUBTS[today % 4] if plateau(log_list, today, trial.height_cm) else None,
         summary=summary, can_up=can_up, decided=decisions.get(w) if w else None,
         next_level=next_level, next_notes=() if trial.plan_variant == "high_risk" else LEVEL_NOTES[next_level],
-        week=week_of(today), finished=not days_left(trial, today_kst()), kakao=_kakao(request, db, token),
+        week=week_of(today), finished=finished, kakao=_kakao(request, db, token),
+        push=None if finished else _push(db, token),
         ai_ok=getattr(get_ai_pick(db, token), "status", None) == "ok",
     )
 
