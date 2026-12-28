@@ -1,0 +1,21 @@
+#!/bin/sh
+# 서버의 ~/watchme.git/hooks/pre-receive.
+# main만 받고, 운영과 같은 라이브러리 버전으로 테스트를 통과해야 받는다.
+# 거절되면 push가 실패하고 돌고 있는 서비스는 그대로다. 받은 뒤 배포는 post-receive가 한다.
+while read -r _old new ref; do
+  if [ "$ref" != refs/heads/main ] || [ -z "$(echo "$new" | tr -d 0)" ]; then
+    echo "거절: 이 서버는 main만 받아요 ($ref)"
+    exit 1
+  fi
+  echo "배포 전 테스트 중... ($new)"
+  log=$(mktemp)
+  if git archive "$new" | docker build --progress=plain --target test -t watchme-test - >"$log" 2>&1; then
+    grep -E '[0-9]+ passed' "$log" || echo "같은 내용이 이미 통과함"
+    rm -f "$log"
+  else
+    tail -n 40 "$log"
+    rm -f "$log"
+    echo "거절: 테스트가 통과하지 않아 배포하지 않았어요. 서비스는 그대로예요."
+    exit 1
+  fi
+done
