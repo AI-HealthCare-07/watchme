@@ -207,5 +207,5 @@
   - 403: 서명 키가 켤 때와 다름. 404·410: 사용자가 지운 기기라 자동 삭제(정상).
 - 폰으로 한 통 보내 보기 (가장 최근에 켠 기기):
   - `docker compose exec -T app python -c "from sqlalchemy import select; from app import push; from app.db import SessionLocal; from app.models import PushSub; db=SessionLocal(); print(push.send(db.scalars(select(PushSub.endpoint).order_by(PushSub.created_at.desc())).first()))"`
-- 확인한 것: PC 크롬에서 켜기 → 구글 푸시 서버로 내용 없는 푸시 → 알림 도착(2026-12-28).
-- 미확인(폰 필요): 안드로이드 크롬 / 아이폰 홈 화면 앱(내용 없는 푸시가 되는지) / 카톡으로 받은 링크 / 아이폰 홈 화면 앱에서 PDF·리포트를 열고 돌아오기.
+- 확인한 것: PC 크롬에서 켜기 → 구글 푸시 서버로 내용 없는 푸시 → 알림 도착(2026-12-28). 안드로이드 폰: 운영 서버에서 보낸 시험 알림이 화면에 뜸(2026-12-28, 사용자 확인).
+- 미확인(폰 필요): 안드로이드에서 알림을 눌렀을 때 기록 화면 열림 / 저녁 9시 자동 발송 / 아이폰 홈 화면 앱(내용 없는 푸시가 되는지) / 카톡으로 받은 링크 / 아이폰 홈 화면 앱에서 PDF·리포트를 열고 돌아오기.
