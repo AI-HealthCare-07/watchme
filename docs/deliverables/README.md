@@ -10,7 +10,7 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 | 와이어프레임 | [wireframes.md](wireframes.md) | `app/templates/`, 화면 캡처 18장 `screenshots/`(카톡 실제 메시지 포함) |
 | 링크 | [links.md](links.md) | 배포 주소, GitHub, 문서, 발표 자료 |
 | **발표용 총정리** | [presentation-brief.md](presentation-brief.md) | 12/29 발표용: 전체 요약, 12/28에 바뀐 것, 조심할 숫자, 예상 질문, 할 일 |
-| PPT 구성안 | [ppt-outline.md](ppt-outline.md) | 15장, 돌아가는 서비스부터 (2026-12-28 고침) |
+| PPT 구성안 | [ppt-outline.md](ppt-outline.md) | 16장, 돌아가는 서비스부터 (2026-12-28 고침) |
 | 시연영상 대본 | [demo-script.md](demo-script.md) | 약 4분 20초, AI 한 줄 요청·운영 지표 장면 포함 |
 | README 목차 | [readme-outline.md](readme-outline.md) | 저장소 루트 `README.md`로 만듦 |
 

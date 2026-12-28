@@ -39,5 +39,5 @@
 
 | 항목 | 주소 | 비고 |
 |---|---|---|
-| 발표 슬라이드 (15장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. PPTX·PDF로 내려받아 제출. 구성은 [ppt-outline.md](ppt-outline.md) |
+| 발표 슬라이드 (16장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. PPTX·PDF로 내려받아 제출. 구성은 [ppt-outline.md](ppt-outline.md) |
 | 시연 영상 | (녹화 후 추가) | 대본 [demo-script.md](demo-script.md) |
