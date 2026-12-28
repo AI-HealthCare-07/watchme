@@ -15,8 +15,8 @@
 |---|---|---|
 | `START_PER_IP` | 10분 5회 | `POST /start`, `POST /c/{token}/next` |
 | `START_GLOBAL` | 하루 500회(전체) | `POST /start` |
-| `DAY_PER_IP` | 1분 30회 | `POST /c/{token}/day/{n}`, `POST /c/{token}/week/{w}/level`, `POST /c/{token}/kakao/notify`·`/times`·`/unlink`, `POST /c/{token}/push`·`/push/off`, `POST /c/{token}/delete` |
-| `AUTH_PER_IP` | 10분 10회 | 카카오 로그인 시작(`/c/{token}/kakao`, `/auth/kakao`) |
+| `DAY_PER_IP` | 1분 30회 | `POST /c/{token}/day/{n}`, `POST /c/{token}/week/{w}/level`, `POST /c/{token}/kakao/notify`·`/times`·`/unlink`, `POST /c/{token}/push`·`/push/off`, `POST /c/{token}/delete`, `POST /seen` |
+| `AUTH_PER_IP` | 10분 10회 | 카카오 로그인 시작(`/c/{token}/kakao`, `/auth/kakao`), 관리자 들어가기(`/admin?key=`) |
 
 초과 시 `429` "요청이 너무 많아요. 잠시 후 다시 시도해 주세요." IP는 프록시가 덮어쓴 `X-Forwarded-For` 첫 값.
 
@@ -40,7 +40,7 @@
 | 6 | POST | `/c/{token}/setup` | 맞춤 답변 저장 | 303 → `/c/{token}/ready` |
 | 7 | GET | `/c/{token}/ready` | 응원 + 주의사항, 6초 뒤 자동 이동 | 200 HTML |
 | 8 | GET | `/c/{token}` | 기록 화면(오늘 계획·도장판·주간 요약) | 200 HTML |
-| 9 | POST | `/c/{token}/day/{n}` | n일째 기록 저장(덮어쓰기) | 303 → `/c/{token}` |
+| 9 | POST | `/c/{token}/day/{n}` | n일째 기록 저장(덮어쓰기) | 303 → `/c/{token}` (지난 날이면 `/c/{token}?day={n}`) |
 | 10 | POST | `/c/{token}/week/{w}/level` | 다음 주 강도 결정 | 303 → `/c/{token}` |
 | 11 | GET | `/c/{token}/report` | 30일 변화 리포트 | 200 HTML |
 | 12 | GET | `/c/{token}/week/{w}.pdf` | 주간 계획표 PDF | 200 `application/pdf` |
@@ -110,7 +110,7 @@ Location: /c/Xb3k...Q9/result
 |---|---|
 | `choice` | `up` 올리기 \| `keep` 이대로 유지 |
 
-- 조건: `w`가 지금 요약 중인 주차 + 그 주가 정체 조건 + 아직 결정 안 함. 아니면 `400` "지금은 강도를 정할 수 없어요…".
+- 조건: `w`가 지금 요약 중인 주차 + 그 주가 정체 조건 + 아직 결정 안 함. 아니면 `400` "지금은 강도를 정할 수 없어요…". 이미 결정한 주차에 다시 누르면 첫 선택을 그대로 두고 `303` → `/c/{token}`.
 - 결과: `week_decisions`에 (w, 단계) 저장, 최대 2단계, 다음 주 첫날부터 계획에 반영.
 
 ### 2.6 GET `/c/{token}/report`
@@ -142,7 +142,7 @@ Location: /c/Xb3k...Q9/result
 | 값 | 상황 | 안내 |
 |---|---|---|
 | `linked` | 연결 성공 | 카톡이 연결됐어요 ✅ |
-| `cancel` | 동의 화면에서 취소(`error=access_denied`) | 카카오 연결을 취소했어요 |
+| `cancel` | 동의 화면에서 취소(`error=access_denied`). "이어서 하기"에서 취소하면 돌아갈 체험이 없어 `400` 안내 화면 | 카카오 연결을 취소했어요 |
 | `nomsg` | 로그인은 했지만 `talk_message` 미동의 | 메시지 동의가 없어서 알림을 보낼 수 없어요 |
 | `taken` | 다른 카카오 계정에 이미 연결된 체험 | 이 체험은 다른 카카오 계정에 연결돼 있어요 |
 | `unlinked` | 연결 끊기 완료 | 카카오 연결을 끊었어요. 저장한 정보도 지웠어요. |

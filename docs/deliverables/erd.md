@@ -1,16 +1,16 @@
 # ERD
 
 - 기준: `app/models.py` (SQLAlchemy 2.0, 운영 PostgreSQL 16 / 로컬·테스트 SQLite)
-- 표 생성: 앱 시작 시 `Base.metadata.create_all` (마이그레이션 도구 없음 → 2단계부터는 **새 표만 추가**, 기존 표 변경 없음). 지금 표 12개: 1단계 3 · 2단계 4 · 3단계 1 · 운영 지표 3 · 폰 알림 1
+- 표 생성: 앱 시작 시 `Base.metadata.create_all` (마이그레이션 도구 없음 → 2단계부터는 **새 표만 추가**. 예외는 2026-11-23 `kakao_accounts`에 시각 두 칸을 `ALTER TABLE`로 더한 것 하나). 지금 표 12개: 1단계 3 · 2단계 4 · 3단계 1 · 운영 지표 3 · 폰 알림 1
 - 개인 식별 정보(이름·연락처·이메일)는 어느 표에도 없어요. 체험은 추측 불가능한 토큰(`secrets.token_urlsafe(16)`, 22자)으로만 찾아요.
 
 ## 0. 전체 한눈에 (표 12개)
 
-<p><img src="erd.png" alt="표 11개 전체 ERD"></p>
+<p><img src="erd.png" alt="표 12개 전체 ERD"></p>
 
-- 가운데 `trials`(체험)가 중심이에요. 1단계 기록 2개·AI 1개·카카오 연결이 모두 `token`으로 이어져요.
-- 오른쪽 위 3개(`landing_views`·`send_runs`·`test_trials`)는 운영 지표용이라 다른 표와 FK가 없어요. `test_trials.token`은 체험 토큰을 적어 두기만 해요.
-- 이미지는 `push_subs`를 넣기 전(표 11개) 그림이에요. 아래 Mermaid가 최신이에요(GitHub에서 바로 그려져요). 열 설명은 1~4장에 있어요.
+- 가운데 `trials`(체험)가 중심이에요. 1단계 기록 2개·AI 1개·카카오 연결·폰 알림 기기가 모두 `token`으로 이어져요.
+- 따로 떨어진 3개(`landing_views`·`send_runs`·`test_trials`)는 운영 지표용이라 다른 표와 FK가 없어요. `test_trials.token`은 체험 토큰을 적어 두기만 해요.
+- 이미지는 아래 Mermaid를 그대로 그린 거예요(2026-12-28). 열 설명은 1~4장에 있어요.
 
 <details><summary>Mermaid 원본</summary>
 
@@ -181,7 +181,7 @@ erDiagram
     sent_messages {
         bigint kakao_id PK "kakao_accounts 계정"
         date day PK "KST 날짜"
-        string kind PK "morning | evening | report | welcome"
+        string kind PK "morning | evening | week | report | welcome"
     }
 
     next_trials {
@@ -198,7 +198,7 @@ erDiagram
 |---|---|---|
 | `kakao_accounts` | 카카오 계정 | 닉네임·이메일 없음. 액세스 토큰은 저장 안 함(발송 때마다 리프레시 토큰으로 발급) |
 | `trial_owners` | 체험 ↔ 계정 연결 | 다른 계정에 이미 연결된 체험은 거절 |
-| `sent_messages` | 중복 발송 방지 | (계정, 날짜, 종류)를 **먼저 insert** → 이미 있으면 건너뜀. cron이 두 번 돌아도 한 통 |
+| `sent_messages` | 중복 발송 방지 | (계정, 날짜, 종류)를 **먼저 insert** → 이미 있으면 건너뜀. cron이 두 번 돌아도 한 통. 40일 지난 행은 매일 정리 |
 | `next_trials` | "다음 30일 도전" 한 번만 | 같은 체험에서 두 번 눌러도 같은 새 체험으로 이동 |
 
 - 연결 끊기: 카카오 unlink 호출(실패해도 진행) → `trial_owners`·`sent_messages`·`kakao_accounts` 행 삭제. 체험과 기록은 그대로.
