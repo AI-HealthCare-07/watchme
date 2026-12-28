@@ -226,17 +226,15 @@
   - 파이썬(`python:3.12-slim`)과 `postgres:16`은 고정하지 않았다(보안 수정만 따라옴).
 
 ## 23. 장애 알림 (2026-12-28)
-- **주의: 예약 실행이 아직 한 번도 안 돌았다**(2026-12-28 12:13~14:13 다섯 차례 모두 기록 없음, 원인 모름, 껐다 켜도 같음). 직접 실행과 실패 메일은 된다. `gh run list --workflow uptime.yml --event schedule`에 기록이 생기기 전까지는 장애 알림이 없는 것으로 본다.
-- GitHub Actions `사이트 확인`(`.github/workflows/uptime.yml`)이 30분마다(매시 13·43분쯤, GitHub이 바쁘면 늦거나 빠질 수 있음) 서버 밖에서 `https://evrd.fyi/healthz`를 연다. 20초 간격으로 네 번 모두 실패하면 GitHub이 이메일을 보낸다. 고쳐질 때까지 30분마다 다시 오고, 고쳐졌다는 메일은 없다.
-- `/healthz`가 503이면 `problem`을 본다(메일의 실행 기록에 나옴):
+- UptimeRobot(무료, 사용자 계정)이 5분마다 서버 밖에서 `https://evrd.fyi/healthz`를 열고, 안 되면 폰 앱·이메일로 알린다. HEAD로도 물어서 `/healthz`는 GET과 HEAD를 모두 받는다.
+- 폰 알림 시험(서비스는 그대로): UptimeRobot에 `https://evrd.fyi/healthz-test`(없는 주소) 모니터를 잠깐 추가 → 폰이 울리면 그 모니터만 지운다.
+- 알림이 오면 `curl https://evrd.fyi/healthz`로 `problem`을 본다:
   - `db`: DB가 응답 없음 → `docker compose ps`, `docker compose logs db`
   - `cron`: 오늘 예약 발송(`scripts.send`)이 한 번도 안 돎(새벽 1시부터 검사) → `crontab -l`, `~/send.log`
   - 아예 응답 없음: 서버 전원·인터넷·DDNS·Caddy(`~/edge`) 순으로 확인
-- 실패 메일 수신 확인(2026-12-28, 사용자). 안 오면: GitHub Settings → Notifications → System → Actions에서 Email과 "Only notify for failed workflows"를 켠다.
-- 알림 시험(서비스는 그대로): `gh workflow run uptime.yml -f path=/healthz-test`
-- 서버를 오래 끌 때는 `gh workflow disable uptime.yml`, 다시 `gh workflow enable uptime.yml`.
-- 비공개 저장소라 무료 사용량을 쓴다(30분마다면 한 달 약 1,490분). 간격을 줄이면 무료 한도(약 2,000분)를 넘을 수 있다.
+- 재부팅 등으로 일부러 끌 때는 UptimeRobot에서 모니터를 Pause.
 - 감시하지 않는 것: DB 백업 실패, 낮에 멈춘 예약 발송(다음 날 새벽 1시 이후에 알게 됨).
+- 처음에는 GitHub Actions(`.github/workflows/uptime.yml`)로 했으나 예약 실행이 다섯 차례 모두 안 돌아(원인 모름) 바꾸고 꺼 뒀다. 다시 켜려면 `gh workflow enable uptime.yml`.
 
 ## 24. 보안 업데이트 재부팅 (2026-12-28)
 - 커널 7.0.0-48로 재부팅(사용자가 `ssh -t evrd sudo reboot`). 11:57:43 부팅, 11:58:48 `https://evrd.fyi/healthz` 정상. 컨테이너 13개 모두 자동으로 켜졌고 Caddy는 18장의 `@reboot` 장치가 켰다.

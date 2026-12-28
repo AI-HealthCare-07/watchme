@@ -52,9 +52,9 @@ def unexpected_error(request: Request, _exc: Exception):  # 오류 내용은 서
     return _error(request, 500, "문제가 생겼어요. 잠시 후 다시 시도해 주세요.")
 
 
-@app.get("/healthz")
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz(db: Session = Depends(get_db)):
-    """배포 훅과 GitHub의 30분 점검(.github/workflows/uptime.yml)이 본다. 누구나 열 수 있어 어디가 문제인지만 답한다."""
+    """배포 훅과 외부 감시(UptimeRobot, HEAD로도 물음)가 본다. 누구나 열 수 있어 어디가 문제인지만 답한다."""
     try:
         ran_today = db.scalar(select(SendRun.day).where(SendRun.day == today_kst()).limit(1))
     except SQLAlchemyError:

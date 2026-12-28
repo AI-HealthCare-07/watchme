@@ -23,6 +23,11 @@ def test_healthz(client, monkeypatch):  # noqa: F811
     assert r.json() == {"ok": True}
 
 
+def test_healthz_answers_head(client, monkeypatch):  # noqa: F811
+    _at(monkeypatch, 12)
+    assert client.head("/healthz").status_code == 200  # 외부 감시(UptimeRobot)는 HEAD로 물을 수 있다
+
+
 def test_healthz_db_down(client):  # noqa: F811
     class Down:
         def scalar(self, *_):
