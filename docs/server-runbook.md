@@ -227,7 +227,7 @@
 
 ## 23. 장애 알림 (2026-12-28)
 - UptimeRobot(무료, 사용자 계정)이 5분마다 서버 밖에서 `https://evrd.fyi/healthz`를 열고, 안 되면 폰 앱·이메일로 알린다. HEAD로도 물어서 `/healthz`는 GET과 HEAD를 모두 받는다.
-- 폰 알림 시험(서비스는 그대로): UptimeRobot에 `https://evrd.fyi/healthz-test`(없는 주소) 모니터를 잠깐 추가 → 폰이 울리면 그 모니터만 지운다.
+- 폰 알림 시험(서비스는 그대로): UptimeRobot에 `https://evrd.fyi/healthz-test`(없는 주소) 모니터를 잠깐 추가 → 폰이 울리면 그 모니터만 지운다(지우기는 앱에서 못 찾아 웹에서 함). 폰 푸시는 모니터마다 켜야 한다. 2026-12-28 안드로이드 폰이 울리는 것 확인(사용자).
 - 알림이 오면 `curl https://evrd.fyi/healthz`로 `problem`을 본다:
   - `db`: DB가 응답 없음 → `docker compose ps`, `docker compose logs db`
   - `cron`: 오늘 예약 발송(`scripts.send`)이 한 번도 안 돎(새벽 1시부터 검사) → `crontab -l`, `~/send.log`
