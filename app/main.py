@@ -1,14 +1,22 @@
 from contextlib import asynccontextmanager
+from datetime import time
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 
+from app import kakao, push
 from app.admin import router as admin_router
-from app.db import init_db
+from app.clock import slot_kst, today_kst
+from app.db import get_db, init_db
 from app.kakao_routes import router as kakao_router
+from app.models import SendRun
 from app.push_routes import router as push_router
 from app.routes import _error, router
 
@@ -45,5 +53,13 @@ def unexpected_error(request: Request, _exc: Exception):  # 오류 내용은 서
 
 
 @app.get("/healthz")
-def healthz():
+def healthz(db: Session = Depends(get_db)):
+    """배포 훅과 GitHub의 30분 점검(.github/workflows/uptime.yml)이 본다. 누구나 열 수 있어 어디가 문제인지만 답한다."""
+    try:
+        ran_today = db.scalar(select(SendRun.day).where(SendRun.day == today_kst()).limit(1))
+    except SQLAlchemyError:
+        return JSONResponse({"ok": False, "problem": "db"}, 503)
+    # 예약 발송은 30분마다 보낸 게 없어도 오늘 줄을 남긴다(scripts/send.py). 자정 직후에는 1시까지 기다린다
+    if ran_today is None and slot_kst() >= time(1) and (push.enabled() or kakao.enabled()):
+        return JSONResponse({"ok": False, "problem": "cron"}, 503)
     return {"ok": True}

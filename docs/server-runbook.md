@@ -224,3 +224,15 @@
   - 새 버전 보기: `docker compose exec -T app pip list --outdated`
   - `requirements.txt`의 숫자를 바꿔 push하면 새 버전으로 테스트한 뒤 배포된다. 새 라이브러리를 쓰면 `pyproject.toml`과 `requirements.txt` 둘 다에 적는다.
   - 파이썬(`python:3.12-slim`)과 `postgres:16`은 고정하지 않았다(보안 수정만 따라옴).
+
+## 23. 장애 알림 (2026-12-28)
+- GitHub Actions `사이트 확인`(`.github/workflows/uptime.yml`)이 30분마다(매시 13·43분쯤, GitHub이 바쁘면 늦거나 빠질 수 있음) 서버 밖에서 `https://evrd.fyi/healthz`를 연다. 20초 간격으로 네 번 모두 실패하면 GitHub이 이메일을 보낸다. 고쳐질 때까지 30분마다 다시 오고, 고쳐졌다는 메일은 없다.
+- `/healthz`가 503이면 `problem`을 본다(메일의 실행 기록에 나옴):
+  - `db`: DB가 응답 없음 → `docker compose ps`, `docker compose logs db`
+  - `cron`: 오늘 예약 발송(`scripts.send`)이 한 번도 안 돎(새벽 1시부터 검사) → `crontab -l`, `~/send.log`
+  - 아예 응답 없음: 서버 전원·인터넷·DDNS·Caddy(`~/edge`) 순으로 확인
+- 메일이 안 오면: GitHub Settings → Notifications → System → Actions에서 Email과 "Only notify for failed workflows"를 켠다.
+- 알림 시험(서비스는 그대로): `gh workflow run uptime.yml -f path=/healthz-test`
+- 서버를 오래 끌 때는 `gh workflow disable uptime.yml`, 다시 `gh workflow enable uptime.yml`.
+- 비공개 저장소라 무료 사용량을 쓴다(30분마다면 한 달 약 1,490분). 간격을 줄이면 무료 한도(약 2,000분)를 넘을 수 있다.
+- 감시하지 않는 것: DB 백업 실패, 낮에 멈춘 예약 발송(다음 날 새벽 1시 이후에 알게 됨).

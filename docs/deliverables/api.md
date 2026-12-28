@@ -45,7 +45,7 @@
 | 11 | GET | `/c/{token}/report` | 30일 변화 리포트 | 200 HTML |
 | 12 | GET | `/c/{token}/week/{w}.pdf` | 주간 계획표 PDF | 200 `application/pdf` |
 | 13 | GET | `/c/{token}/plan.pdf` | (옛 링크) 현재 주 PDF로 | 303 → `/c/{token}/week/{현재 주}.pdf` |
-| 14 | GET | `/healthz` | 헬스 체크 | 200 `{"ok": true}` |
+| 14 | GET | `/healthz` | 헬스 체크(DB 응답, 오늘 예약 발송이 돌았는지) | 200 `{"ok": true}` · 이상하면 503 `{"ok": false, "problem": "db"\|"cron"}` |
 | 15 | GET | `/static/*` | CSS·JS·글꼴 | 200 |
 
 ### 2.1 POST `/start` — 체험 생성
