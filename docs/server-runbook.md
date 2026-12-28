@@ -231,7 +231,7 @@
   - `db`: DB가 응답 없음 → `docker compose ps`, `docker compose logs db`
   - `cron`: 오늘 예약 발송(`scripts.send`)이 한 번도 안 돎(새벽 1시부터 검사) → `crontab -l`, `~/send.log`
   - 아예 응답 없음: 서버 전원·인터넷·DDNS·Caddy(`~/edge`) 순으로 확인
-- 메일이 안 오면: GitHub Settings → Notifications → System → Actions에서 Email과 "Only notify for failed workflows"를 켠다.
+- 실패 메일 수신 확인(2026-12-28, 사용자). 안 오면: GitHub Settings → Notifications → System → Actions에서 Email과 "Only notify for failed workflows"를 켠다.
 - 알림 시험(서비스는 그대로): `gh workflow run uptime.yml -f path=/healthz-test`
 - 서버를 오래 끌 때는 `gh workflow disable uptime.yml`, 다시 `gh workflow enable uptime.yml`.
 - 비공개 저장소라 무료 사용량을 쓴다(30분마다면 한 달 약 1,490분). 간격을 줄이면 무료 한도(약 2,000분)를 넘을 수 있다.
