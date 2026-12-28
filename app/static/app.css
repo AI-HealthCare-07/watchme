@@ -162,6 +162,9 @@ h1, h2, h3, p { margin: 0; }
 .push { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .push[hidden] { display: none; }
 .push p { flex: 1 1 200px; font-weight: 600; }
+.sheet > .push .btn { width: auto; min-height: 40px; background: var(--brand-soft); color: var(--brand-ink); } /* 둘째 날부터는 작은 줄 */
+.first .push { margin: 10px 0 0; }
+.first > .muted { margin: 16px 0 8px; }
 /* 맨 위 카톡 바 (기록 화면) */
 .kbar { display: block; background: #fee500; color: #191919; font-size: 14px; font-weight: 700; }
 .kbar > span, .kbar summary { max-width: 480px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 10px; }

@@ -36,7 +36,7 @@
 {% set log = logs.get(selected) %}
 
 {% if kakao %}{{ kakao_flash(kakao.flash) }}{% endif %}
-{{ push_box(push, token) }}
+{% if not first %}{{ push_box(push, token) }}{% endif %}
 
 {% if selected != today %}<p class="past">📝 지난 기록을 고치는 중이에요 · Day {{ selected }} ({{ d.date.month }}/{{ d.date.day }} {{ "월화수목금토일"[d.date.weekday()] }})<a href="/c/{{ token }}">오늘(Day {{ today }})로 돌아가기 →</a></p>{% endif %}
 
@@ -68,16 +68,35 @@
 </section>
 {% endif %}
 
-<form class="card plan" method="post" action="/c/{{ token }}/day/{{ selected }}">
-  <h2>{% if selected == today %}오늘{% else %}Day {{ selected }}{% endif %} <small>{{ d.date.month }}/{{ d.date.day }} {{ "월화수목금토일"[d.date.weekday()] }}</small></h2>
+{% set dinner %}<div class="meal{{ ' free' if d.free_meal }}"><i>{{ "🎉" if d.free_meal else "🍽️" }}</i><span>{{ d.meals.dinner }}
+    {% if d.notes %}<span class="notes">{% for n in d.notes %}<em>{{ n }}</em>{% endfor %}</span>{% endif %}</span></div>{% endset %}
+{% set exercise %}<div class="meal"><i aria-label="운동">🚶</i><span>{{ d.exercise }}</span></div>{% endset %}
+{% set body %}
   <div class="meal"><i aria-label="아침">🍳</i><span>{{ d.meals.breakfast }}</span></div>
   <div class="meal"><i aria-label="점심">🥗</i><span>{{ d.meals.lunch }}</span></div>
-  <div class="meal{{ ' free' if d.free_meal }}"><i>{{ "🎉" if d.free_meal else "🍽️" }}</i><span>{{ d.meals.dinner }}
-    {% if d.notes %}<span class="notes">{% for n in d.notes %}<em>{{ n }}</em>{% endfor %}</span>{% endif %}</span></div>
-  <div class="meal"><i aria-label="운동">🚶</i><span>{{ d.exercise }}</span></div>
+  {{ dinner }}
+  {{ exercise }}
   <label class="wt{{ ' sunday' if d.date.weekday() == 6 }}">⚖️ {% if d.date.weekday() == 6 %}<b>오늘은 체중 재는 날</b>{% else %}체중 <small>(선택)</small>{% endif %}
     <span><input name="weight_kg" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="—"
            value="{{ log.weight_kg if log and log.weight_kg is not none else '' }}"> kg</span></label>
+{% endset %}
+
+{% if first %}
+<form class="card plan first" method="post" action="/c/{{ token }}/day/1">
+  <h2>{{ {"dinner": "오늘은 저녁 한 끼만 해 봐요", "exercise": "오늘은 운동 하나만 해 봐요", "late": "오늘은 계획만 훑어봐요. 내일부터 시작해요"}[first] }}</h2>
+  {% if first == "dinner" %}{{ dinner }}{% elif first == "exercise" %}{{ exercise }}{% endif %}
+  {{ push_box(push, token) }}
+  <p class="muted">{{ {"dinner": "벌써 드셨나요?", "exercise": "벌써 하셨나요?", "late": "오늘 미리 지킨 게 있나요?"}[first] }}</p>
+  <div class="two">
+    <button class="btn btn-sm btn-soft" type="submit" name="kept" value="1">지켰어요</button>
+    <button class="btn btn-sm btn-soft" type="submit" name="kept" value="0">못 지켰어요</button>
+  </div>
+  <details class="fold"><summary>오늘 계획 전체 보기</summary>{{ body }}<p class="tipline">💡 {{ d.tip }}</p></details>
+</form>
+{% else %}
+<form class="card plan" method="post" action="/c/{{ token }}/day/{{ selected }}">
+  <h2>{% if selected == today %}오늘{% else %}Day {{ selected }}{% endif %} <small>{{ d.date.month }}/{{ d.date.day }} {{ "월화수목금토일"[d.date.weekday()] }}</small></h2>
+  {{ body }}
   <div class="two">
     <button class="btn" type="submit" name="kept" value="1">지켰어요</button>
     <button class="btn btn-soft" type="submit" name="kept" value="0">못 지켰어요</button>
@@ -85,6 +104,7 @@
   {% if log %}<p class="saved">{{ "✅ 지켰어요" if log.kept else "기록함: 못 지켰어요" }} · 다시 누르면 바뀌어요</p>{% endif %}
   <p class="tipline">💡 {{ d.tip }}</p>
 </form>
+{% endif %}
 
 {% if doubt %}
 <section class="card doubt">

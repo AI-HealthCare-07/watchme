@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app import accounts, ai, kakao, messages, push
 from app.card import render_card
 from app.chart import weight_svg
-from app.clock import today_kst
+from app.clock import slot_kst, today_kst
 from app.db import get_db
 from app.metrics import count_landing
 from app.pdf import DISCLAIMER, render_week_pdf
@@ -231,6 +231,15 @@ DOUBTS = (
 )
 
 
+def _first_day(today: int, logs: list, free_meal: bool) -> str | None:
+    """첫날 카드 종류. 아직 한 게 없는 사람에게 하루 전체 대신 한 가지만 권한다. 첫날이 아니거나 이미 기록했으면 None."""
+    if today != 1 or logs:
+        return None
+    if slot_kst() >= push.DEFAULT_TIME:  # 저녁이 지나 시작함
+        return "late"
+    return "exercise" if free_meal else "dinner"
+
+
 @router.get("/c/{token}")
 def check_page(request: Request, token: str, day: int | None = None,
                db: Session = Depends(get_db), stats: dict = Depends(get_stats)):
@@ -258,7 +267,7 @@ def check_page(request: Request, token: str, day: int | None = None,
         summary=summary, can_up=can_up, decided=decisions.get(w) if w else None,
         next_level=next_level, next_notes=() if trial.plan_variant == "high_risk" else LEVEL_NOTES[next_level],
         week=week_of(today), finished=finished, kakao=_kakao(request, db, token),
-        push=None if finished else _push(db, token),
+        push=None if finished else _push(db, token), first=_first_day(today, log_list, plan[0].free_meal),
         ai_ok=getattr(get_ai_pick(db, token), "status", None) == "ok",
     )
 

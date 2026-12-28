@@ -1,4 +1,5 @@
 import re
+from datetime import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -742,3 +743,67 @@ def test_unexpected_error_shows_korean_page(client, monkeypatch):
     monkeypatch.setattr(routes, "get_trial", lambda *_: 1 / 0)
     r = TestClient(app, raise_server_exceptions=False).get("/c/any")
     assert r.status_code == 500 and "앗, 잠깐만요" in r.text
+
+
+# --- 첫날 카드 ---
+
+FOLD = "오늘 계획 전체 보기"
+
+
+def _first_day(client, monkeypatch, hour, free=False):
+    """오늘 시작한 체험. free면 오늘이 자유 한 끼 날."""
+    monkeypatch.setattr(routes, "slot_kst", lambda: time(hour, 0))
+    loc = _start_only(client)
+    wd = today_kst().weekday()
+    days = [wd, (wd + 1) % 7] if free else [(wd + 2) % 7, (wd + 4) % 7]
+    assert client.post(f"{loc}/setup", data=SETUP | {"free_days": [str(d) for d in days]}).status_code == 303
+    return loc
+
+
+def test_first_day_card_dinner(client, monkeypatch):
+    html = client.get(_first_day(client, monkeypatch, 18)).text
+    head, fold = html.split(FOLD)
+    assert "오늘은 저녁 한 끼만 해 봐요" in head and "벌써 드셨나요?" in head and 'name="kept" value="1"' in head
+    assert head.count('class="meal"') == 1 and "🍽️" in head
+    assert 'aria-label="아침"' in fold and 'aria-label="운동"' in fold and 'name="weight_kg"' in fold
+
+
+def test_first_day_card_free_meal(client, monkeypatch):
+    head = client.get(_first_day(client, monkeypatch, 18, free=True)).text.split(FOLD)[0]
+    assert "오늘은 운동 하나만 해 봐요" in head and "벌써 하셨나요?" in head
+    assert head.count('class="meal"') == 1 and "🚶" in head
+
+
+def test_first_day_card_late(client, monkeypatch):
+    head = client.get(_first_day(client, monkeypatch, 21)).text.split(FOLD)[0]
+    assert "오늘은 계획만 훑어봐요. 내일부터 시작해요" in head
+    assert 'name="kept" value="1"' in head and 'class="meal"' not in head
+
+
+def test_first_day_card_gone_after_record(client, monkeypatch):
+    loc = _first_day(client, monkeypatch, 18)
+    assert client.post(f"{loc}/day/1", data={"kept": "1", "weight_kg": ""}).status_code == 303
+    html = client.get(loc).text
+    assert FOLD not in html and "✅ 지켰어요" in html and 'aria-label="아침"' in html
+
+
+def test_no_first_day_card_on_day2(client, monkeypatch):
+    loc = _first_day(client, monkeypatch, 18)
+    _set_day(client, loc, 2)
+    assert FOLD not in client.get(loc).text and FOLD not in client.get(f"{loc}?day=1").text
+
+
+def test_first_day_card_without_push_key(client, monkeypatch):
+    monkeypatch.delenv("VAPID_PRIVATE_KEY", raising=False)
+    html = client.get(_first_day(client, monkeypatch, 18)).text
+    assert FOLD in html and 'class="push"' not in html
+
+
+def test_first_day_card_has_one_push_box_inside(client, monkeypatch):
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", "AQ" * 21 + "A")
+    loc = _first_day(client, monkeypatch, 18)
+    html = client.get(loc).text
+    assert html.count('class="push"') == 1
+    assert html.index("저녁 한 끼만") < html.index('class="push"') < html.index("벌써 드셨나요?")
+    client.post(f"{loc}/day/1", data={"kept": "1"})
+    assert client.get(loc).text.count('class="push"') == 1
