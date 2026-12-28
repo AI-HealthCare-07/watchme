@@ -117,7 +117,7 @@
 | NFR-05 | 모바일 우선 | 폭 최대 480px, 숫자 키패드, 저가형 폰에서도 가볍게. 라이트 모드 고정(`color-scheme: only light`, 2026-11-18 사용자 요청), `prefers-reduced-motion` 대응 | ✅ |
 | NFR-06 | 점진적 향상 | JS 없이도 시작·입력·기록 동작. 외부 스크립트·CDN·추적기 0개(글꼴 자체 호스팅) | ✅ |
 | NFR-07 | 시간대 | 모든 날짜 KST(`today_kst`). 공개 주소는 `PUBLIC_BASE_URL`(프록시 헤더를 믿지 않음) | ✅ |
-| NFR-08 | 운영 | 집 서버, Docker Compose(app·db) + 서버 공용 Caddy(`~/edge`), `git push`로 배포, 매일 `pg_dump` 백업 + 서버 밖 사본, DDNS | ✅ |
+| NFR-08 | 운영 | 집 서버, Docker Compose(app·db) + 서버 공용 Caddy(`~/edge`), `git push`로 배포(서버에서 테스트를 통과한 main만, 라이브러리 버전 고정), 매일 `pg_dump` 백업 + 서버 밖 사본, DDNS | ✅ |
 | NFR-09 | 보안(서버) | SSH는 Tailscale 내부망만, 인터넷엔 80/443만. 앱 포트는 127.0.0.1에만 바인딩 | ✅ |
 | NFR-10 | 테스트 | pytest 481개(TDD), 카카오·푸시 서버는 실제 호출 없이 MockTransport | ✅ |
 | NFR-11 | 토큰 보관 | 카카오 리프레시 토큰은 Fernet 암호화(키는 서버 `.env`만) → 백업만으론 못 풂 | ✅ |

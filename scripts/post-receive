@@ -1,6 +1,6 @@
 #!/bin/sh
 # 서버의 ~/watchme.git/hooks/post-receive.
-# 개발 PC에서 `git push evrd <branch>` 하면 그 브랜치를 ~/watchme에 풀고 compose로 재배포.
+# 테스트를 통과한 main만 여기까지 온다(scripts/pre-receive). 받은 main을 ~/watchme에 풀고 compose로 재배포.
 # .env는 git에 없으므로 ~/watchme/.env가 그대로 유지된다.
 set -e
 TARGET="$HOME/watchme"
@@ -12,4 +12,4 @@ done
 cd "$TARGET"
 docker compose up -d --build --remove-orphans
 sleep 3
-curl -fsS localhost:8000/healthz && echo " <- healthz"
+curl -fsS localhost:8000/healthz && echo " <- healthz" || { echo "!! 배포했지만 응답이 없어요. docker compose logs app 확인"; exit 1; }

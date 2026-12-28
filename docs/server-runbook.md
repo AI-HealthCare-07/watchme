@@ -62,7 +62,7 @@
 - 서버 `sudo tailscale up` → 브라우저 로그인. tailnet `<tailnet>.ts.net`, 서버 `evrd` = `<Tailscale IP>`, 개발 PC `<개발 PC>`.
 - `~/.ssh/config`의 `Host evrd` HostName → `evrd.<tailnet>.ts.net` (IP가 바뀌어도, 외부에서도 접속).
 - 방화벽: `ufw allow in on tailscale0` + `ufw delete allow OpenSSH` → SSH는 Tailscale에서만. `tailscale set --operator=koo`로 sudo 없이 tailscale 조작.
-- 배포(push-to-deploy): 서버에 `~/watchme.git`(bare) + `scripts/post-receive` 훅. 개발 PC에서 `git push evrd phase1` → `~/watchme`에 체크아웃 → `docker compose up -d --build` → healthz 출력.
+- 배포(push-to-deploy): 서버에 `~/watchme.git`(bare) + `scripts/post-receive` 훅. 개발 PC에서 `git push evrd main` → 테스트(22장) → `~/watchme`에 체크아웃 → `docker compose up -d --build` → healthz 출력.
   - 서버 `.env`(권한 600)는 git에 없음: 무작위 `POSTGRES_PASSWORD`, `PUBLIC_BASE_URL=https://evrd.<tailnet>.ts.net`.
 
 ## 7. Funnel 공개 + 방문자 IP 확인 (2026-11-16)
@@ -214,3 +214,13 @@
 - 사용자가 직접 지우면 운영 DB에서 바로 사라지고 되돌릴 수 없다. `/admin` 숫자도 그만큼 줄어든다.
 - 백업에는 남는다(8장: 서버 최대 7일, PC 최대 30개). **백업으로 복구하면 그 뒤에 지운 기록이 되살아나므로**, 복구한 뒤 지운 요청이 있었는지 확인한다.
 - 카카오 연결 끊기가 실패하면 앱 로그에 `kakao unlink failed: …`만 남고 우리 쪽 정보는 지워진다.
+
+## 22. 테스트를 통과한 main만 배포 (2026-12-28)
+- 순서: `git push evrd main` → `pre-receive`가 `Dockerfile`의 `test` 단계로 전체 테스트(운영과 같은 버전, 30초~1분) → 통과하면 `post-receive`가 배포. 다른 브랜치나 실패한 코드는 push가 거절되고 서비스는 그대로다.
+- 훅은 git push로 바뀌지 않는다. `scripts/pre-receive`·`scripts/post-receive`를 고치면 서버에 다시 복사:
+  - `cp ~/watchme/scripts/pre-receive ~/watchme/scripts/post-receive ~/watchme.git/hooks/ && chmod +x ~/watchme.git/hooks/p*-receive`
+- 테스트는 SQLite로 돈다. PostgreSQL에서만 나는 문제는 걸러지지 않는다.
+- **라이브러리 버전**: `requirements.txt`(운영), `requirements-dev.txt`(테스트 도구 추가)에 정확한 버전으로 고정. 자동으로 오르지 않으니 가끔 직접 올린다.
+  - 새 버전 보기: `docker compose exec -T app pip list --outdated`
+  - `requirements.txt`의 숫자를 바꿔 push하면 새 버전으로 테스트한 뒤 배포된다. 새 라이브러리를 쓰면 `pyproject.toml`과 `requirements.txt` 둘 다에 적는다.
+  - 파이썬(`python:3.12-slim`)과 `postgres:16`은 고정하지 않았다(보안 수정만 따라옴).
