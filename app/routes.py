@@ -60,7 +60,7 @@ def _page(request: Request, name: str, status: int = 200, **ctx):
 
 def _error(request: Request, status: int, message: str):
     token = request.path_params.get("token")  # 체험 안에서 난 오류면 기록 화면으로 돌아갈 길을 준다
-    return _page(request, "error.html", status, message=message, back=f"/c/{token}" if token and status != 404 else None)
+    return _page(request, "error.html", status, message=message, gone=status == 404, back=f"/c/{token}" if token and status != 404 else None)
 
 
 def _too_many(request: Request):

@@ -2,6 +2,6 @@
 {% block title %}Watchme · 안내{% endblock %}
 {% block hero %}<p class="kicker">안내</p><h1>앗, 잠깐만요</h1>{% endblock %}
 {% block sheet %}
-<div class="card"><p>{{ message }}</p></div>
+<div class="card"{% if gone %} data-gone{% endif %}><p>{{ message }}</p></div>
 {% endblock %}
 {% block cta %}{% if back %}<a class="btn" href="{{ back }}">기록 화면으로</a>{% endif %}<a class="btn btn-soft" href="/">처음으로</a>{% endblock %}

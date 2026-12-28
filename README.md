@@ -76,7 +76,7 @@ cp .env.example .env
 ```bash
 .venv/Scripts/python -m pytest -q
 ```
-488개(통계 스크립트 테스트 2개는 `pip install pyreadstat pandas numpy`까지 해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini·푸시 서버는 실제 호출 없이 테스트해요.
+497개(통계 스크립트 테스트 2개는 `pip install pyreadstat pandas numpy`까지 해야 돌아요). 기능마다 설계 문서 → 구현 계획 → TDD(테스트 먼저) → 리뷰 순서로 만들었어요. 카카오·Gemini·푸시 서버는 실제 호출 없이 테스트해요.
 
 ## 배포 · 운영
 집 노트북(Ubuntu Server)에서 Docker Compose(app·db)로 운영하고, HTTPS는 서버 공용 `~/edge` 프로젝트의 Caddy가 맡아요. `git push`하면 서버가 운영과 같은 버전으로 테스트부터 돌리고, 통과한 `main`만 빌드·재시작·헬스 체크해요. 실패하면 push가 거절되고 서비스는 그대로예요. SSH는 Tailscale 내부망만, 인터넷엔 80/443만 열려 있어요. 매일 `pg_dump` 백업과 서버 밖 사본, 외부 감시(UptimeRobot)가 5분마다 밖에서 사이트 확인, Porkbun DDNS. 자세한 건 [docs/server-runbook.md](docs/server-runbook.md).

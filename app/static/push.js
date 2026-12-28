@@ -45,8 +45,14 @@
       prompt("이 주소를 복사해 주세요", url); // 카톡 안 브라우저는 클립보드를 막기도 한다
     }
   };
+  const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+  // 카톡 안 브라우저에서 폰의 기본 브라우저로 넘긴다. 공식 문서에 없는 주소라 안 열릴 때를 위해 복사도 남긴다
+  const openOutside = () => Object.assign(document.createElement("a"), {
+    className: "btn btn-sm", textContent: "브라우저로 열기",
+    href: `kakaotalk://web/openExternal?url=${encodeURIComponent(location.origin + scope)}`,
+  });
   const otherBrowser = () =>
-    show("크롬(아이폰은 사파리)에서 열면 저녁 알림을 받을 수 있어요.", button("주소 복사", "linkish", copyUrl));
+    show("크롬(아이폰은 사파리)에서 열면 저녁 알림을 받을 수 있어요.", ...(inKakao ? [openOutside()] : []), button("주소 복사", "linkish", copyUrl));
   const denied = () => show("알림이 꺼져 있어요. 폰 설정에서 Watchme 알림을 켜 주세요.");
   const ask = (text, onclick) => show(text, button(`${time}에 알려 주세요 🔔`, "btn btn-sm", onclick));
   const addToHome = () =>
@@ -96,7 +102,7 @@
 
   (async () => {
     const supported = "PushManager" in window && "serviceWorker" in navigator && "Notification" in window;
-    if (/KAKAOTALK/i.test(navigator.userAgent) && !supported) return otherBrowser();
+    if (inKakao && !supported) return otherBrowser();
     if (navigator.standalone === false) return ask("", addToHome); // 아이폰·아이패드 브라우저 (홈 화면 앱이면 true)
     if (!supported) return otherBrowser();
     if (Notification.permission === "denied") return denied();

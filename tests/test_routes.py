@@ -43,7 +43,7 @@ PRIVACY = ("수집 항목: 성별·나이·키·몸무게, 생활 답변(식사 
            "카카오로 연결하면 카카오 회원번호와 메시지 발송 권한(암호화 보관)을 저장해요. 연결을 끊으면 바로 지워요. "
            "한 줄 요청을 적으면 그 내용은 AI(구글 Gemini)로 보내고, 체험과 함께 지워요. "
            "알림을 켜면 이 기기의 알림 주소를 저장하고, 끄면 바로 지워요. "
-           "기록 화면 맨 아래 '내 기록 지우기'로 언제든 모두 지울 수 있어요.")
+           "기록 화면 맨 아래 '내 기록 지우기'로 언제든 모두 지울 수 있어요. 다시 열기 쉽게 이 기기의 브라우저가 내 기록 주소를 기억해요.")
 
 
 def _start_only(client):
@@ -121,6 +121,38 @@ def test_result_page(client):
     assert vs_text(a.hypertension_vs_avg) in r.text and vs_text(a.diabetes_vs_avg) in r.text
     assert f'href="{loc}/setup"' in r.text
     assert "3개월" in r.text
+
+
+@pytest.mark.parametrize("hyp,dia,title", [
+    (1.19, 1.18, "고혈압·당뇨 위험이<br>평균보다 조금 높아요"),
+    (1.19, 0.97, "고혈압 위험이<br>평균보다 조금 높아요"),
+    (0.85, 1.06, "당뇨 위험이<br>평균보다 조금 높아요"),
+    (1.04, 0.96, "고혈압·당뇨 위험이<br>평균 근처예요"),
+    (0.70, 1.00, "고혈압·당뇨 위험이<br>평균 근처예요"),
+    (0.85, 0.75, "고혈압·당뇨 위험이<br>평균보다 조금 낮아요"),
+    (0.70, 0.70, "고혈압·당뇨 위험이<br>평균보다 낮아요 👏"),
+    (1.50, 1.19, "고혈압 위험이<br>평균보다 높은 편이에요"),
+])
+def test_result_title_matches_numbers(client, monkeypatch, hyp, dia, title):
+    from dataclasses import replace
+
+    from app.risk import assess, level
+    a = replace(assess("M", 45, 170, 80, stats=STATS), hypertension_vs_avg=hyp, diabetes_vs_avg=dia,
+                hypertension_level=level(hyp), diabetes_level=level(dia))
+    loc = _start_only(client)
+    monkeypatch.setattr(routes, "assess", lambda *_, **__: a)
+    assert f"<h1>{title}</h1>" in client.get(f"{loc}/result").text
+
+
+def test_pages_tell_browser_which_trial_to_remember(client):
+    """flow.js가 이 표시를 보고 첫 화면에 '내 기록 이어서 하기'를 띄운다."""
+    loc = _start_and_setup(client)
+    mark = f'data-trial="{loc.removeprefix("/c/")}"'
+    assert mark in client.get(loc).text and mark in client.get(f"{loc}/ready").text
+    assert "data-trial" not in client.get("/").text
+    # 사라진 체험만 잊는다: 체험은 있는데 없는 주차를 연 404는 flow.js가 주소로 가려낸다
+    assert "data-gone" in client.get("/c/nope").text
+    assert "data-gone" not in client.post("/start", data=FORM | {"sex": ""}).text
 
 
 def test_birth_year_becomes_age(client):

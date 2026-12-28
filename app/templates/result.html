@@ -2,13 +2,17 @@
 {% from "_macros.html" import risk_rows %}
 {% block title %}Watchme · 내 결과{% endblock %}
 {% set levels = [a.hypertension_level, a.diabetes_level] %}
+{% set vs = [a.hypertension_vs_avg, a.diabetes_vs_avg] %}
 {% block hero %}
 <p class="kicker">{{ a.age }}세 {{ "남성" if a.sex == "M" else "여성" }} · BMI {{ "%.1f"|format(a.bmi) }}</p>
 {% if levels == ["낮음", "낮음"] %}
 <h1>고혈압·당뇨 위험이<br>평균보다 낮아요 👏</h1>
-{% elif "높음" in levels %}
-{% set names = [] %}{% if a.hypertension_level == "높음" %}{% set _ = names.append("고혈압") %}{% endif %}{% if a.diabetes_level == "높음" %}{% set _ = names.append("당뇨") %}{% endif %}
-<h1>{{ names|join("·") }} 위험이<br>평균보다 높은 편이에요</h1>
+{% elif "높음" in levels or vs|max > 1.05 %}
+{% set high = "높음" in levels %}
+{% set names = [] %}{% for name in ("고혈압", "당뇨") %}{% if levels[loop.index0] == "높음" or (not high and vs[loop.index0] > 1.05) %}{% set _ = names.append(name) %}{% endif %}{% endfor %}
+<h1>{{ names|join("·") }} 위험이<br>평균보다 {{ "높은 편이에요" if high else "조금 높아요" }}</h1>
+{% elif vs|max < 0.95 %}
+<h1>고혈압·당뇨 위험이<br>평균보다 조금 낮아요</h1>
 {% else %}
 <h1>고혈압·당뇨 위험이<br>평균 근처예요</h1>
 {% endif %}

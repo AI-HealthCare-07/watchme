@@ -1,3 +1,31 @@
+// 이어서 하기: 마지막으로 연 기록 주소를 이 브라우저에 기억해 두고 첫 화면에서 보여 준다.
+// 카톡 안에서 창을 닫고 처음 받은 링크를 다시 눌러도 기록으로 돌아올 수 있다.
+(() => {
+  try {
+    const now = document.querySelector("[data-trial]")?.dataset.trial;
+    if (now) localStorage.trial = now;
+    const saved = localStorage.trial;
+    if (!saved) return;
+    // 지웠거나 사라진 체험이면 잊는다(다른 오류 화면은 그대로 둔다)
+    if (location.pathname === "/deleted" || (location.pathname === `/c/${saved}` && document.querySelector("[data-gone]"))) {
+      localStorage.removeItem("trial");
+      return;
+    }
+    const cta = document.querySelector(".story-cta");
+    if (!cta) return;
+    const start = cta.querySelector(".btn");
+    const resume = start.cloneNode();
+    const small = document.createElement("small");
+    const kakao = cta.querySelector("small a");
+    resume.href = `/c/${saved}`;
+    resume.textContent = "내 기록 이어서 하기";
+    start.className = "";
+    start.textContent = "새로 시작하기";
+    small.append(start, ...(kakao ? [" · ", kakao] : []));
+    cta.replaceChildren(resume, small);
+  } catch { /* 저장을 막은 브라우저에서는 첫 화면이 그대로다 */ }
+})();
+
 // 단계 폼: form.steps 안 fieldset.step을 한 번에 하나씩 보여준다.
 // JS가 없으면 이 파일은 아무것도 하지 않고, 모든 문항이 보이는 일반 폼으로 동작한다.
 (() => {

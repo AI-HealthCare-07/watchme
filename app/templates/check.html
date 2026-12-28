@@ -141,5 +141,5 @@
   <a href="/c/{{ token }}/week/{{ week }}.pdf">{{ week }}주차 계획표 PDF</a>
 </section>
 {% if not (kakao and kakao.account) %}<p class="muted" style="font-size:13px;padding:0 4px">🔑 이 주소가 내 기록 열쇠예요. 즐겨찾기해 두세요.</p>{% endif %}
-<p class="del"><a href="/c/{{ token }}/delete">내 기록 지우기</a></p>
+<p class="del" data-trial="{{ token }}"><a href="/c/{{ token }}/delete">내 기록 지우기</a></p>
 {% endblock %}
