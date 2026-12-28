@@ -9,7 +9,8 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 | API 명세서 | [api.md](api.md) | `app/routes.py`, `app/kakao_routes.py`, `app/push_routes.py` |
 | 와이어프레임 | [wireframes.md](wireframes.md) | `app/templates/`, 화면 캡처 18장 `screenshots/`(카톡 실제 메시지 포함) |
 | 링크 | [links.md](links.md) | 배포 주소, GitHub, 문서, 발표 자료 |
-| PPT 구성안 | [ppt-outline.md](ppt-outline.md) | 15장, 실제 사용자 숫자부터 (2026-11-19 다시 씀) |
+| **발표용 총정리** | [presentation-brief.md](presentation-brief.md) | 12/29 발표용: 전체 요약, 12/28에 바뀐 것, 조심할 숫자, 예상 질문, 할 일 |
+| PPT 구성안 | [ppt-outline.md](ppt-outline.md) | 15장, 돌아가는 서비스부터 (2026-12-28 고침) |
 | 시연영상 대본 | [demo-script.md](demo-script.md) | 약 4분 20초, AI 한 줄 요청·운영 지표 장면 포함 |
 | README 목차 | [readme-outline.md](readme-outline.md) | 저장소 루트 `README.md`로 만듦 |
 
@@ -53,9 +54,10 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 - [x] 화면 캡처 17장(2026-11-19, 로컬 예시 데이터) → `screenshots/`, 와이어프레임·README에 넣음
 - [x] 카톡 '나와의 채팅' 실제 메시지 캡처(2026-11-19, 이름 잘라냄) → `screenshots/10-kakao-chat.png`
 - [ ] 시연 영상 녹화 후 `links.md`에 주소 추가
-- [ ] 발표 전날 `/admin` 숫자 캡처 → PPT 2·14장
+- [ ] 슬라이드를 새 `ppt-outline.md`대로 고치기(2·5·7·9~15장)와 새 캡처 넣기
+- [ ] 제출용 공개 저장소를 최신 내용으로 맞추기(11/25에서 멈춤)
 - [x] PPT 초안 15장(2026-11-19, `ppt-outline.md` 기준, 발표자 노트 포함) → `links.md` 발표 자료. PPTX·PDF 내려받기는 슬라이드 화면에서
-- [ ] PPT 빈칸 채우기: 2장 사용자 숫자·날짜, 8장 영상 링크, 14장 "숫자를 보고 고친 것"
+- [ ] PPT 빈칸 채우기: 1장 날짜, 8장 영상 링크
 
 - 데모 체험(`scripts/seed_demo.py`)도 운영 지표에서 빠지게 고침(2026-11-19).
 - 마지막 갱신: 2026-12-28 (main 배포, 테스트 497개 통과)

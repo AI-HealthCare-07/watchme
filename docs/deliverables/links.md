@@ -6,7 +6,7 @@
 | 헬스 체크 | https://evrd.fyi/healthz | `{"ok": true}` |
 | GitHub 저장소 (제출용, 공개) | https://github.com/AI-HealthCare-07/watchme | 개발 저장소의 사본. 작성자 이메일·집 네트워크 정보만 가리고 커밋 이력은 그대로(커밋 번호는 원본과 달라요) |
 | GitHub 원본 (개발용, 비공개) | https://github.com/ynofire/watchme | 제출물에 적힌 커밋 번호는 이 저장소 기준 |
-| 운영 지표 | https://evrd.fyi/admin | 관리자만(`ADMIN_KEY` 쿠키). 발표 때 카톡 연결자 수 캡처용 |
+| 운영 지표 | https://evrd.fyi/admin | 관리자만(`ADMIN_KEY` 쿠키) |
 
 ## 문서
 
@@ -19,7 +19,11 @@
 | 랜딩 개편·대표 아이콘 설계 | `docs/superpowers/specs/2026-11-18-watchme-landing-icon-design.md` |
 | 주간 리포트 설계 | `docs/superpowers/specs/2026-11-18-watchme-weekly-report-design.md` |
 | 운영 지표 설계 | `docs/superpowers/specs/2026-11-18-watchme-admin-metrics-design.md` |
-| 구현 계획 | `docs/superpowers/plans/` (1단계·개편·2단계·3단계·주간 리포트·운영 지표) |
+| 카톡 알림 시간 선택 설계 | `docs/superpowers/specs/2026-11-23-watchme-notify-time-design.md` |
+| 랜딩 모션 설계 | `docs/superpowers/specs/2026-11-24-watchme-landing-motion-design.md` |
+| 첫 기록 유도·저녁 폰 알림 설계 | `docs/superpowers/specs/2026-12-28-watchme-first-record-push-design.md` |
+| 내 기록 지우기·건강 정보 동의 설계 | `docs/superpowers/specs/2026-12-28-watchme-delete-records-design.md` |
+| 구현 계획 | `docs/superpowers/plans/` (1단계·개편·2단계·3단계·랜딩·주간 리포트·운영 지표·첫 기록 유도) |
 | 서버 운영 기록 | `docs/server-runbook.md` |
 | 제출물 | `docs/deliverables/` (이 폴더) |
 
