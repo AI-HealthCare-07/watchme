@@ -82,7 +82,8 @@
 {% endset %}
 
 {% if first %}
-<form class="card plan first" method="post" action="/c/{{ token }}/day/1">
+{# novalidate: 접힌 칸의 잘못된 체중은 브라우저가 안내 없이 막으므로 서버가 확인한다 #}
+<form class="card plan first" method="post" action="/c/{{ token }}/day/1" novalidate>
   <h2>{{ {"dinner": "오늘은 저녁 한 끼만 해 봐요", "exercise": "오늘은 운동 하나만 해 봐요", "late": "오늘은 계획만 훑어봐요. 내일부터 시작해요"}[first] }}</h2>
   {% if first == "dinner" %}{{ dinner }}{% elif first == "exercise" %}{{ exercise }}{% endif %}
   {{ push_box(push, token) }}

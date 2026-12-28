@@ -5,6 +5,24 @@
   const { key, token, time } = box.dataset;
   const scope = `/c/${token}`;
 
+  // 어제 열어 둔 화면을 알림이 다시 띄우면 어제 칸에 기록하게 된다. 날짜(KST)가 바뀌었으면 오늘 화면을 새로 연다
+  const refreshIfOld = () => {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    if (document.hidden || box.dataset.date === today || sessionStorage.refreshed === today) return;
+    sessionStorage.refreshed = today; // 폰 시계가 어긋나 있어도 하루 한 번만(새로고침 반복 방지)
+    location.replace(scope);
+  };
+  refreshIfOld();
+  document.addEventListener("visibilitychange", refreshIfOld);
+  window.addEventListener("focus", refreshIfOld);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) refreshIfOld(); });
+
+  // 홈 화면 앱에는 뒤로 버튼이 없다: PDF는 새 창으로, 로고는 랜딩 대신 기록 화면으로
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
+    document.querySelectorAll('a[href$=".pdf"]').forEach((a) => { a.target = "_blank"; });
+    document.querySelector(".brand").href = scope;
+  }
+
   const show = (text, ...buttons) => {
     box.replaceChildren(...(text ? [Object.assign(document.createElement("p"), { textContent: text })] : []), ...buttons);
     box.hidden = false;
@@ -45,9 +63,20 @@
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
       await post("push", sub.endpoint);
       on(sub);
+      turnOffOthers(reg).catch(() => {});
     } catch {
       await sub?.unsubscribe().catch(() => {}); // 서버가 모르는 구독이 '켜짐'으로 보이지 않게
       ask("알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.", turnOn);
+    }
+  }
+
+  // 이 폰에 남은 예전 체험의 알림은 끈다: 새 체험에 기록한 날에도 예전 체험 때문에 울리지 않게
+  async function turnOffOthers(mine) {
+    for (const reg of await navigator.serviceWorker.getRegistrations()) {
+      const old = reg.scope !== mine.scope && await reg.pushManager.getSubscription();
+      if (!old) continue;
+      await fetch(`${new URL(reg.scope).pathname}/push/off`, { method: "POST", body: new URLSearchParams({ endpoint: old.endpoint }) });
+      await old.unsubscribe();
     }
   }
 

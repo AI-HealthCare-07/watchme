@@ -4,4 +4,4 @@
 {% block sheet %}
 <div class="card"><p>{{ message }}</p></div>
 {% endblock %}
-{% block cta %}<a class="btn btn-soft" href="/">처음으로</a>{% endblock %}
+{% block cta %}{% if back %}<a class="btn" href="{{ back }}">기록 화면으로</a>{% endif %}<a class="btn btn-soft" href="/">처음으로</a>{% endblock %}

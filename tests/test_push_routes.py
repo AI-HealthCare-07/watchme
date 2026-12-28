@@ -81,3 +81,14 @@ def test_push_box_hidden_after_30_days(client, push_env):  # noqa: F811
     assert 'class="push"' in client.get(loc).text
     _set_day(client, loc, 31)
     assert 'class="push"' not in client.get(loc).text
+
+
+def test_record_page_opens_with_bad_key(client, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", "not-a-key")
+    r = client.get(_start_and_setup(client))
+    assert r.status_code == 200 and 'class="push"' not in r.text
+
+
+def test_push_box_has_render_date(client, push_env):  # noqa: F811
+    from app.clock import today_kst
+    assert f'data-date="{today_kst().isoformat()}"' in client.get(_start_and_setup(client)).text

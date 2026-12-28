@@ -234,3 +234,17 @@ def test_subscribe_concurrent_double_tap(db, monkeypatch):  # noqa: F811
     monkeypatch.setattr(db, "get", first_miss)
     assert push.subscribe(db, token, FCM)
     assert len(db.scalars(select(PushSub)).all()) == 1
+
+
+@pytest.mark.parametrize("bad", ["not-a-key", " ", "-----BEGIN PRIVATE KEY-----", "_" * 43, "키"])
+def test_bad_key_turns_feature_off(monkeypatch, bad):
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", bad)
+    assert push.enabled() is False
+
+
+def test_push_error_does_not_stop_kakao(db, push_env, kakao_env, monkeypatch):  # noqa: F811
+    def boom(*_):
+        raise RuntimeError("x")
+    monkeypatch.setattr(push, "send_due", boom)
+    run(db, AT_9PM)
+    assert {(r.kind, r.sent, r.failed) for r in db.scalars(select(SendRun))} == {("push", 0, 1), ("morning", 0, 0), ("evening", 0, 0)}

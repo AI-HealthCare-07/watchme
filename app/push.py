@@ -8,6 +8,7 @@ import json
 import os
 import time as clock
 from datetime import date, time
+from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -34,17 +35,31 @@ HOST_SUFFIXES = (".push.apple.com", ".push.services.mozilla.com", ".notify.windo
 http = httpx.Client(timeout=10)  # 테스트에서 MockTransport 클라이언트로 바꿔 끼운다
 
 
+@lru_cache(maxsize=1)
+def _load(raw: str) -> ec.EllipticCurvePrivateKey | None:
+    raw = raw.strip().rstrip("=")
+    if not raw:
+        return None
+    try:
+        key = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+        if len(key) != 32:
+            raise ValueError("32바이트가 아님")
+        return ec.derive_private_key(int.from_bytes(key, "big"), ec.SECP256R1())
+    except ValueError as e:  # 잘못 넣은 키가 기록 화면까지 막지 않게 기능만 끈다
+        print(f"VAPID_PRIVATE_KEY를 읽을 수 없어 폰 알림을 끕니다: {type(e).__name__}")
+        return None
+
+
+def _key() -> ec.EllipticCurvePrivateKey | None:
+    return _load(os.environ.get("VAPID_PRIVATE_KEY", ""))
+
+
 def enabled() -> bool:
-    return bool(os.environ.get("VAPID_PRIVATE_KEY"))
+    return _key() is not None
 
 
 def _b64(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
-
-
-def _key() -> ec.EllipticCurvePrivateKey:
-    raw = os.environ["VAPID_PRIVATE_KEY"].strip().rstrip("=")
-    return ec.derive_private_key(int.from_bytes(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)), "big"), ec.SECP256R1())
 
 
 def public_key() -> str:

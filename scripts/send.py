@@ -19,7 +19,12 @@ def run(db: Session, now: datetime) -> None:
     results = []
     # 폰 알림 먼저: 카톡 쪽 오류가 폰 알림을 막지 않게
     if push.enabled():
-        results.append(("push", *push.send_due(db, today, slot)))
+        try:
+            results.append(("push", *push.send_due(db, today, slot)))
+        except Exception as e:  # 폰 알림 오류가 카톡 발송을 막지 않게
+            db.rollback()
+            print(f"push run error: {type(e).__name__}")
+            results.append(("push", 0, 1))
         record_run(db, today, *results[-1])  # 0이라도 남겨서 cron이 도는지 /admin에서 보이게
     if kakao.enabled():
         for kind in ("morning", "evening"):

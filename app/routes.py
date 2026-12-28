@@ -2,6 +2,7 @@ import hashlib
 import logging
 import os
 import time
+from datetime import UTC
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, Request
@@ -27,7 +28,7 @@ from app.service import (
     InvalidSetup, apply_ai_request, current_day, decide_level, get_ai_pick, get_decisions, get_logs, get_trial,
     latest_weight, next_trial, plan_for, save_day, save_setup, start_trial,
 )
-from app.models import NextTrial, TestTrial
+from app.models import NextTrial, TestTrial, Trial
 from app.weekly import REPORT_WEEKS, build_week, week_ready
 
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
@@ -60,7 +61,8 @@ def _page(request: Request, name: str, status: int = 200, **ctx):
 
 
 def _error(request: Request, status: int, message: str):
-    return _page(request, "error.html", status, message=message)
+    token = request.path_params.get("token")  # 체험 안에서 난 오류면 기록 화면으로 돌아갈 길을 준다
+    return _page(request, "error.html", status, message=message, back=f"/c/{token}" if token and status != 404 else None)
 
 
 def _too_many(request: Request):
@@ -81,7 +83,7 @@ def _kakao(request: Request, db: Session, token: str) -> dict | None:
 
 def _push(db: Session, token: str) -> dict | None:
     """저녁 폰 알림 상자 표시용. 키가 없으면 None(상자 숨김)."""
-    return {"key": push.public_key(), "time": push.push_time(db, token)} if push.enabled() else None
+    return {"key": push.public_key(), "time": push.push_time(db, token), "date": today_kst()} if push.enabled() else None
 
 
 def _num(raw: str, cast, label: str):
@@ -231,11 +233,13 @@ DOUBTS = (
 )
 
 
-def _first_day(today: int, logs: list, free_meal: bool) -> str | None:
+def _first_day(trial: Trial, today: int, logs: list, free_meal: bool) -> str | None:
     """첫날 카드 종류. 아직 한 게 없는 사람에게 하루 전체 대신 한 가지만 권한다. 첫날이 아니거나 이미 기록했으면 None."""
     if today != 1 or logs:
         return None
-    if slot_kst() >= push.DEFAULT_TIME:  # 저녁이 지나 시작함
+    # 지금 시각이 아니라 시작한 시각: 아침에 시작한 사람이 저녁 9시 알림을 눌러 들어올 때 카드가 바뀌면 안 된다
+    created = trial.created_at if trial.created_at.tzinfo else trial.created_at.replace(tzinfo=UTC)
+    if slot_kst(created) >= push.DEFAULT_TIME:
         return "late"
     return "exercise" if free_meal else "dinner"
 
@@ -267,7 +271,7 @@ def check_page(request: Request, token: str, day: int | None = None,
         summary=summary, can_up=can_up, decided=decisions.get(w) if w else None,
         next_level=next_level, next_notes=() if trial.plan_variant == "high_risk" else LEVEL_NOTES[next_level],
         week=week_of(today), finished=finished, kakao=_kakao(request, db, token),
-        push=None if finished else _push(db, token), first=_first_day(today, log_list, plan[0].free_meal),
+        push=None if finished else _push(db, token), first=_first_day(trial, today, log_list, plan[0].free_meal),
         ai_ok=getattr(get_ai_pick(db, token), "status", None) == "ok",
     )
 

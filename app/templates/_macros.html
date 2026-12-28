@@ -27,7 +27,7 @@
 {% endmacro %}
 
 {# 저녁 폰 알림 상자: 내용은 push.js가 채운다 #}
-{% macro push_box(push, token) %}{% if push %}<div class="push" data-key="{{ push.key }}" data-token="{{ token }}" data-time="{{ time_label("evening", push.time) }}" aria-live="polite" hidden></div>{% endif %}{% endmacro %}
+{% macro push_box(push, token) %}{% if push %}<div class="push" data-key="{{ push.key }}" data-token="{{ token }}" data-date="{{ push.date.isoformat() }}" data-time="{{ time_label("evening", push.time) }}" aria-live="polite" hidden></div>{% endif %}{% endmacro %}
 
 {# 카카오 연결 결과 안내 #}
 {% macro kakao_flash(flash) %}{% if flash %}<p class="note" style="margin-bottom:12px">{{ {

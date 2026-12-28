@@ -165,7 +165,7 @@
 - **즐겨찾기**: 휴대폰·PC에서 `https://evrd.fyi/admin?key=…`로 한 번 들어가면 쿠키(키의 해시, 180일)가 구워지고 `/admin`으로 넘어간다. 그 `/admin`을 즐겨찾기한다. 키를 바꾸면 모든 브라우저에서 다시 들어가야 한다.
 - **테스트 제외**: 로그인한 브라우저로 시작한 체험은 `test_trials`에 적혀 지표에서 빠진다. `METRICS_SINCE=YYYY-MM-DD`(선택, KST)를 넣으면 그보다 먼저 만든 체험도 뺀다.
 - **새 표 3개** `landing_views`(날짜별 랜딩 조회 수), `send_runs`(cron 발송 보냄·실패 합계), `test_trials`는 서버가 켜질 때 자동으로 생긴다. 기존 표는 바꾸지 않는다.
-- `send_runs`는 `scripts.send` 실행마다 쌓인다(카카오가 꺼져 있으면 기록 없음). 랜딩 조회는 봇·링크 미리보기를 빼고 세며 IP·쿠키·브라우저 정보는 저장하지 않는다.
+- `send_runs`는 `scripts.send` 실행마다 쌓인다(카카오·폰 알림 중 켜진 것만 기록). 랜딩 조회는 봇·링크 미리보기를 빼고 세며 IP·쿠키·브라우저 정보는 저장하지 않는다.
 
 ## 17. 카톡 알림 시간 선택 (2026-11-23)
 - 기능: 카톡 바 설정에서 아침 05:00~10:30·저녁 18:00~23:30 중 30분 단위로 고름. `kakao_accounts`에 `morning_at`·`evening_at`(time) 두 칸.
@@ -203,6 +203,7 @@
   - 비우면 알림 버튼이 숨고 발송도 안 함. **키를 바꾸면 켜 둔 사람이 모두 다시 켜야 하므로 바꾸지 않는다.**
 - 새 표 `push_subs`는 서버가 켜질 때 자동으로 생긴다. cron은 그대로(30분마다 `scripts.send`가 폰 알림 → 카톡 순서로 보냄).
 - 확인: `/admin` "저녁 폰 알림 켬", "알림 발송" 표의 "폰 알림" 줄. 실패는 `~/send.log`에 `push fcm.googleapis.com status 403`처럼 푸시 서버 이름과 상태만 남는다.
+  - `push run error`: 폰 알림 전체가 실패(카톡은 계속 보냄). `VAPID_PRIVATE_KEY를 읽을 수 없어…`: 키 형식이 틀려 기능이 꺼짐.
   - 403: 서명 키가 켤 때와 다름. 404·410: 사용자가 지운 기기라 자동 삭제(정상).
 - 폰으로 한 통 보내 보기 (가장 최근에 켠 기기):
   - `docker compose exec -T app python -c "from sqlalchemy import select; from app import push; from app.db import SessionLocal; from app.models import PushSub; db=SessionLocal(); print(push.send(db.scalars(select(PushSub.endpoint).order_by(PushSub.created_at.desc())).first()))"`
