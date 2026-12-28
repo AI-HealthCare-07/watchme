@@ -11,7 +11,7 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 | 링크 | [links.md](links.md) | 배포 주소, GitHub, 문서, 발표 자료 |
 | **발표용 총정리** | [presentation-brief.md](presentation-brief.md) | 12/29 발표용: 전체 요약, 12/28에 바뀐 것, 조심할 숫자, 예상 질문, 할 일 |
 | PPT 구성안 | [ppt-outline.md](ppt-outline.md) | 16장, 돌아가는 서비스부터 (2026-12-28 고침) |
-| 시연영상 대본 | [demo-script.md](demo-script.md) | 약 4분 20초, AI 한 줄 요청·운영 지표 장면 포함 |
+| 시연영상 대본 | [demo-script.md](demo-script.md) | 4분 21초, 완성한 영상의 실제 내레이션 |
 | README 목차 | [readme-outline.md](readme-outline.md) | 저장소 루트 `README.md`로 만듦 |
 
 ## 2단계 진행 상황 (✅ 완료, 2026-11-17 운영 반영)
@@ -53,7 +53,8 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음이에요. 코드·설계
 - [x] 제출용 공개 저장소 https://github.com/AI-HealthCare-07/watchme (2026-11-19, 가린 사본)
 - [x] 화면 캡처 17장(2026-11-19, 로컬 예시 데이터) → `screenshots/`, 와이어프레임·README에 넣음
 - [x] 카톡 '나와의 채팅' 실제 메시지 캡처(2026-11-19, 이름 잘라냄) → `screenshots/10-kakao-chat.png`
-- [ ] 시연 영상 녹화 후 `links.md`에 주소 추가
+- [x] 시연 영상 만들기(2026-12-28, 내레이션·배경음악 포함), 슬라이드 8장에 넣음
+- [ ] 시연 영상을 유튜브에 올리고 `links.md`에 주소 추가
 - [x] 슬라이드를 새 `ppt-outline.md`대로 고치기와 새 캡처 넣기(2026-12-28. UptimeRobot·테스트 실행·고치기 전 화면 캡처는 없어서 안 넣음)
 - [x] 제출용 공개 저장소를 최신 내용으로 맞추기(2026-12-28)
 - [x] PPT 초안 15장(2026-11-19, `ppt-outline.md` 기준, 발표자 노트 포함) → `links.md` 발표 자료. PPTX·PDF 내려받기는 슬라이드 화면에서
