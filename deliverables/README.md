@@ -4,7 +4,7 @@ OZ코딩스쿨 최종 프로젝트 제출 자료 모음입니다. 코드와 설�
 
 | | 제출물 | 파일 | 비고 |
 |---|---|---|---|
-| 1 | 발표 PPT | [Watchme 프로젝트_결과보고서_구민준.pptx](Watchme%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C_%EA%B5%AC%EB%AF%BC%EC%A4%80.pptx) | 17장. 8장에 시연 영상이 들어 있습니다 |
+| 1 | 발표 PPT | [Watchme 프로젝트_결과보고서_구민준.pptx](Watchme%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C_%EA%B5%AC%EB%AF%BC%EC%A4%80.pptx) | 21장. 학원 결과보고서 양식이며 20장에 시연 영상이 들어 있습니다 |
 | 2 | 시연영상 | [Watchme 프로젝트_시연영상_구민준.mp4](Watchme%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_%EA%B5%AC%EB%AF%BC%EC%A4%80.mp4) | 4분 21초. [유튜브](https://youtu.be/hnwsWzHXcWc)에서도 볼 수 있습니다 |
 | 3 | GitHub 주소, 접속링크 | [Watchme 프로젝트_제출링크_구민준.pdf](Watchme%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EC%A0%9C%EC%B6%9C%EB%A7%81%ED%81%AC_%EA%B5%AC%EB%AF%BC%EC%A4%80.pdf) | 원본 [docs/links.md](../docs/links.md) |
 | 4 | 요구사항 정의서 | [Watchme 프로젝트_요구사항 정의서_구민준.pdf](Watchme%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%20%EC%A0%95%EC%9D%98%EC%84%9C_%EA%B5%AC%EB%AF%BC%EC%A4%80.pdf) | 원본 [docs/requirements.md](../docs/requirements.md) |

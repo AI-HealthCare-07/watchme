@@ -39,5 +39,5 @@
 
 | 항목 | 주소 | 비고 |
 |---|---|---|
-| 발표 슬라이드 (17장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. 제출본은 `deliverables/`의 PPTX |
+| 발표 슬라이드 (21장) | [deliverables/](../deliverables/) | 결과보고서 PPTX |
 | 시연 영상 (4분 21초) | https://youtu.be/hnwsWzHXcWc | 내레이션·배경음악은 AI 생성(ElevenLabs) |
