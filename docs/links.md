@@ -3,6 +3,7 @@
 | 항목 | 주소 | 비고 |
 |---|---|---|
 | 배포 사이트 | https://evrd.fyi | 집 노트북 서버(Ubuntu Server + Docker Compose), Caddy 자동 HTTPS, Porkbun DDNS |
+| 데모 (예시 데이터) | https://evrd.fyi/c/y-DZVuBkvsqQ9fezySV4Aw/report | 30일 기록이 채워진 예시 체험. [매일 기록 화면](https://evrd.fyi/c/y-DZVuBkvsqQ9fezySV4Aw) · [주간 리포트](https://evrd.fyi/c/y-DZVuBkvsqQ9fezySV4Aw/week/1). 실제 사용자 기록이 아닙니다 |
 | 헬스 체크 | https://evrd.fyi/healthz | `{"ok": true}` |
 | GitHub 저장소 (제출용, 공개) | https://github.com/AI-HealthCare-07/watchme | 개발 저장소의 사본. 작성자 이메일·집 네트워크 정보만 가리고 커밋 이력은 그대로(커밋 번호는 원본과 다릅니다) |
 | GitHub 원본 (개발용, 비공개) | https://github.com/ynofire/watchme | 제출물에 적힌 커밋 번호는 이 저장소 기준 |
