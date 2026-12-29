@@ -10,7 +10,7 @@
 
 - 가운데 `trials`(체험)가 중심입니다. 1단계 기록 2개·AI 1개·카카오 연결·폰 알림 기기가 모두 `token`으로 이어집니다.
 - 따로 떨어진 3개(`landing_views`·`send_runs`·`test_trials`)는 운영 지표용이라 다른 표와 FK가 없습니다. `test_trials.token`은 체험 토큰을 적어 두기만 합니다.
-- 이미지는 아래 Mermaid를 그대로 그린 것입니다(2026-12-28). 열 설명은 1~5장에 있습니다.
+- 이미지는 `app/models.py`의 표와 열로 그린 것입니다(2026-12-29). 열 설명은 1~5장에 있습니다.
 
 <details><summary>Mermaid 원본</summary>
 

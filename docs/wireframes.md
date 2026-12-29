@@ -6,6 +6,8 @@
 
 ## 1. 화면 흐름
 
+<p><img src="wireframe-flow.png" alt="전체 화면 흐름도"></p>
+
 ```mermaid
 flowchart TD
     L["① 시작 /"] -->|내 위험도 확인하기| S["② 몸 정보 입력 /start<br>성별→출생연도→키→몸무게"]
