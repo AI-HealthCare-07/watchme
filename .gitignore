@@ -2,6 +2,7 @@
 __pycache__/
 .env
 *.pdf
+!deliverables/*.pdf
 *.sqlite
 .superpowers/
 .pytest_cache/

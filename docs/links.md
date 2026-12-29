@@ -25,7 +25,7 @@
 | 내 기록 지우기·건강 정보 동의 설계 | `docs/superpowers/specs/2026-12-28-watchme-delete-records-design.md` |
 | 구현 계획 | `docs/superpowers/plans/` (1단계·개편·2단계·3단계·랜딩·주간 리포트·운영 지표·첫 기록 유도) |
 | 서버 운영 기록 | `docs/server-runbook.md` |
-| 제출물 | `deliverables/` (이 폴더) |
+| 제출물 | `deliverables/` |
 
 ## 데이터 출처
 
@@ -39,5 +39,5 @@
 
 | 항목 | 주소 | 비고 |
 |---|---|---|
-| 발표 슬라이드 (17장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. PPTX·PDF로 내려받아 제출. |
+| 발표 슬라이드 (17장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. 제출본은 `deliverables/`의 PPTX |
 | 시연 영상 (4분 21초) | https://youtu.be/hnwsWzHXcWc | 내레이션·배경음악은 AI 생성(ElevenLabs) |

@@ -22,12 +22,12 @@
 | AI 한 줄 요청 | "매운 거 못 먹어요" → Gemini가 후보 메뉴·운동 중 **뺄 것만** 고름. 실패·8초 초과면 기본 계획 |
 | 운영 지표 | 관리자만 여는 `/admin`: 카톡 연결자, 30일 추이, 단계별 전환, 체크 지속률, 발송 결과 |
 
-자세한 요구사항은 [deliverables/requirements.md](deliverables/requirements.md).
+자세한 요구사항은 [docs/requirements.md](docs/requirements.md).
 
 ## 화면 흐름
 시작 → 몸 정보 4문항 → 결과 → 맞춤 질문(+ 한 줄 요청) → 준비 완료 → 매일 기록 → 주간 요약·주간 리포트·PDF → 30일 리포트 → 다음 30일 도전
 
-흐름도와 화면별 와이어프레임: [deliverables/wireframes.md](deliverables/wireframes.md)
+흐름도와 화면별 와이어프레임: [docs/wireframes.md](docs/wireframes.md)
 
 ## 기술 스택
 Python 3.12 · FastAPI · Jinja2(서버 렌더링) · SQLAlchemy 2 · PostgreSQL 16(로컬·테스트는 SQLite) · reportlab(PDF) · Pillow(자랑 카드) · httpx(카카오·Gemini) · cryptography(토큰 암호화) · 바닐라 JS·CSS(빌드 없음, 외부 스크립트 0개) · Docker Compose · Caddy
@@ -54,8 +54,8 @@ cron: 아침·저녁 카톡 발송 · 매일 백업 · 90일 지난 체험 삭�
 | `metrics.py` | 랜딩 조회 카운터, 발송 기록, 지표 집계 |
 
 ## 데이터 모델 · API
-- 표 12개(1단계 3 · 카카오 4 · AI 1 · 운영 지표 3 · 폰 알림 1). 이름·연락처는 어느 표에도 없습니다 → [deliverables/erd.md](deliverables/erd.md)
-- 경로 목록 → [deliverables/api.md](deliverables/api.md)
+- 표 12개(1단계 3 · 카카오 4 · AI 1 · 운영 지표 3 · 폰 알림 1). 이름·연락처는 어느 표에도 없습니다 → [docs/erd.md](docs/erd.md)
+- 경로 목록 → [docs/api.md](docs/api.md)
 
 ## 참고 위험도 계산
 - 자료: 질병관리청 국민건강영양조사(KNHANES) 2022–2024 원시자료. `scripts/knhanes_stats.py`가 가중 로지스틱 회귀 계수·유병률·걷기 비율을 `app/data/korea_stats.json`으로 만듭니다(원시자료는 저장소에 없습니다).
@@ -93,7 +93,7 @@ cp .env.example .env
 
 ## 문서
 - 설계: [docs/superpowers/specs/](docs/superpowers/specs/) · 구현 계획: [docs/superpowers/plans/](docs/superpowers/plans/)
-- 제출물(ERD·요구사항·API·와이어프레임·링크): [deliverables/](deliverables/)
+- 제출물(발표 PPT·시연영상·링크·요구사항·ERD·API·와이어프레임): [deliverables/](deliverables/)
 
 ## 출처
 - 통계: 질병관리청 국민건강영양조사 2022–2024

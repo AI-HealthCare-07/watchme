@@ -133,7 +133,7 @@ Location: /c/Xb3k...Q9/result
 | GET | `/auth/kakao` | 시작 화면에서 "카카오로 이어서 하기" | 303 → 카카오 인가 |
 | GET | `/auth/kakao/callback` | 쿼리 `code`, `state`, `error`. 토큰 교환 → 회원번호 → 연결 → 환영 메시지 | 303 → `/c/{token}?kakao=linked` 등 |
 | POST | `/c/{token}/kakao/notify` | `on=1\|0` 알림 켜기·끄기 | 303 → `/c/{token}` |
-| POST | `/c/{token}/kakao/times` | `morning=HH:MM`(05:00~10:30), `evening=HH:MM`(18:00~23:30), 30분 단위. 목록 밖·연결 안 된 체험 400 (2026-11-23) | 303 → `/c/{token}` |
+| POST | `/c/{token}/kakao/times` | `morning=HH:MM`(05:00–10:30), `evening=HH:MM`(18:00–23:30), 30분 단위. 목록 밖·연결 안 된 체험 400 (2026-11-23) | 303 → `/c/{token}` |
 | POST | `/c/{token}/kakao/unlink` | 카카오 연결 끊기 + 저장 토큰 삭제 | 303 → `/c/{token}?kakao=unlinked` |
 | POST | `/c/{token}/next` | 다음 30일 도전(한 번만) | 303 → `/c/{새 token}/ready` |
 

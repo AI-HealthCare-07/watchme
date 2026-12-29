@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.ttf binary
 *.woff2 binary
+*.pdf binary
+*.pptx binary
+*.mp4 binary
