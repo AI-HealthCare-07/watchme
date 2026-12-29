@@ -4,7 +4,7 @@
 |---|---|---|
 | 배포 사이트 | https://evrd.fyi | 집 노트북 서버(Ubuntu Server + Docker Compose), Caddy 자동 HTTPS, Porkbun DDNS |
 | 헬스 체크 | https://evrd.fyi/healthz | `{"ok": true}` |
-| GitHub 저장소 (제출용, 공개) | https://github.com/AI-HealthCare-07/watchme | 개발 저장소의 사본. 작성자 이메일·집 네트워크 정보만 가리고 커밋 이력은 그대로(커밋 번호는 원본과 달라요) |
+| GitHub 저장소 (제출용, 공개) | https://github.com/AI-HealthCare-07/watchme | 개발 저장소의 사본. 작성자 이메일·집 네트워크 정보만 가리고 커밋 이력은 그대로(커밋 번호는 원본과 다릅니다) |
 | GitHub 원본 (개발용, 비공개) | https://github.com/ynofire/watchme | 제출물에 적힌 커밋 번호는 이 저장소 기준 |
 | 운영 지표 | https://evrd.fyi/admin | 관리자만(`ADMIN_KEY` 쿠키) |
 
@@ -25,7 +25,7 @@
 | 내 기록 지우기·건강 정보 동의 설계 | `docs/superpowers/specs/2026-12-28-watchme-delete-records-design.md` |
 | 구현 계획 | `docs/superpowers/plans/` (1단계·개편·2단계·3단계·랜딩·주간 리포트·운영 지표·첫 기록 유도) |
 | 서버 운영 기록 | `docs/server-runbook.md` |
-| 제출물 | `docs/deliverables/` (이 폴더) |
+| 제출물 | `deliverables/` (이 폴더) |
 
 ## 데이터 출처
 
@@ -39,5 +39,5 @@
 
 | 항목 | 주소 | 비고 |
 |---|---|---|
-| 발표 슬라이드 (17장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. PPTX·PDF로 내려받아 제출. 구성은 [ppt-outline.md](ppt-outline.md) |
-| 시연 영상 (4분 21초) | https://youtu.be/hnwsWzHXcWc | 대본 [demo-script.md](demo-script.md) |
+| 발표 슬라이드 (17장) | https://claude.ai/artifact/3n1QbJyKHmS7mEK8EGiuSU | 비공개 원본. PPTX·PDF로 내려받아 제출. |
+| 시연 영상 (4분 21초) | https://youtu.be/hnwsWzHXcWc | 내레이션·배경음악은 AI 생성(ElevenLabs) |
